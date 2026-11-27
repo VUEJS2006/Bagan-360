@@ -343,7 +343,7 @@ export const login = asyncHandel(async (req, res) => {
                 });
             }
 
-            
+
         }
 
         const token = jwt.sign(
@@ -1478,3 +1478,90 @@ export const shopChangePassword = asyncHandel(async (req, res) => {
     }
 });
 
+export const shopAccountDelete = asyncHandel(async (req, res) => {
+    try {
+        const connection = await db.getConnection();
+        let transactionStarted = false;
+        const { shopId } = req.params;
+        const id = Number(shopId);
+        if (req.user.role !== "admin") {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied! Admin only."
+            });
+        }
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid Shop ID is required!"
+            });
+        }
+
+        await connection.beginTransaction();
+        transactionStarted = true;
+        const [shops] = await connection.query(
+            `
+            SELECT id, user_id, shop_name
+            FROM shops
+            WHERE id = ?
+            FOR UPDATE
+            `,
+            [id]
+        );
+        if (shops.length === 0) {
+            await connection.rollback();
+            transactionStarted = false;
+
+            return res.status(404).json({
+                success: false,
+                message: "Shop not found!"
+            });
+        }
+        const shop = shops[0];
+        const userId = shop.user_id;
+        if (deletedShop.affectedRows === 0) {
+            throw new Error("Shop Delete Failed!");
+        }
+        const [deletedUser] = await connection.query(
+            `
+            DELETE FROM users
+            WHERE id = ? AND role = 'shop'
+            `,
+            [userId]
+        );
+
+        if (deletedUser.affectedRows === 0) {
+            throw new Error("Shop User Delete Failed!");
+        }
+        await connection.commit();
+        transactionStarted = false;
+
+        return res.status(200).json({
+            success: true,
+            message: "Shop Account Delete Success!",
+            data: {
+                shop_id: id,
+                user_id: userId,
+                shop_name: shop.shop_name
+            }
+        });
+
+
+
+    } catch (error) {
+
+        if (transactionStarted) {
+            await connection.rollback();
+        }
+
+        console.log(error);
+
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+
+    } finally {
+        connection.release();
+    }
+})

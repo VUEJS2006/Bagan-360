@@ -15,12 +15,7 @@ export const thonebaneBookingCreate = asyncHandel(async (req, res) => {
             note
         } = req.body;
 
-        if (req.user.role !== "user") {
-            return res.status(403).json({
-                success: false,
-                message: "Access denied!"
-            });
-        }
+       
 
         if (
             !thonebane_id ||

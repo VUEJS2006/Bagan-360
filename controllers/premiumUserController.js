@@ -250,3 +250,60 @@ export const premiumCancelled = asyncHandel(async (req, res) => {
         });
     }
 })
+
+export const premiumRequestUser = asyncHandel(async (req, res) => {
+    try {
+        if (req.user.role !== "user") {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied!"
+            });
+        }
+
+        const userId = req.user.id;
+
+        const [data] = await db.query(
+            `
+            SELECT
+                pr.id,
+                pr.full_name,
+                pr.phone,
+                pr.user_id,
+                pr.payment_id,
+                pr.screenshot,
+                pr.status,
+                DATE_FORMAT(
+                    pr.created_at,
+                    '%d-%m-%Y'
+                ) AS created_at,
+
+                p.name AS payment_name,
+                p.phone AS payment_phone,
+                p.image AS payment_image
+
+            FROM premiums pr
+
+            JOIN payments p
+                ON pr.payment_id = p.id
+
+            WHERE pr.user_id = ?
+
+            ORDER BY pr.id DESC
+            `,
+            [userId]
+        );
+
+        return res.status(200).json({
+            success: true,
+            data
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        return res.status(500).json({
+            message: error.message,
+            success: false
+        });
+    }
+});

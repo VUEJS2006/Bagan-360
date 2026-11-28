@@ -1,4 +1,4 @@
-import { premiumRequest, premiumUser ,premiumApproved,premiumCancelled} from "../controllers/premiumUserController.js";
+import { premiumRequest, premiumUser, premiumApproved, premiumCancelled } from "../controllers/premiumUserController.js";
 import { upload } from "../middlewares/upload.js";
 import { authenticated, isAdmin } from "../middlewares/authenticatedMiddleware.js";
 import express from "express";

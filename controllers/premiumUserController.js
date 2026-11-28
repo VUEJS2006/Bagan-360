@@ -56,9 +56,9 @@ export const premiumUser = asyncHandel(async (req, res) => {
         // Image Upload
         let imagePaths = [];
 
-        if (req.files && req.files.length > 0) {
+        if (req.file && req.file.length > 0) {
 
-            for (const file of req.files) {
+            for (const file of req.file) {
 
                 const fileName = `${uuid()}.webp`;
 

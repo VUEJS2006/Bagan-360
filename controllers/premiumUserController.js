@@ -118,8 +118,7 @@ export const premiumUser = asyncHandel(async (req, res) => {
 
 export const premiumRequest = asyncHandel(async (req, res) => {
     try {
-
-        if (!["admin"].includes(req.user.role)) {
+        if (req.user.role !== "admin") {
             return res.status(403).json({
                 success: false,
                 message: "Access denied!"
@@ -128,37 +127,42 @@ export const premiumRequest = asyncHandel(async (req, res) => {
 
         const [data] = await db.query(
             `
+            SELECT
+                pr.id,
+                pr.full_name,
+                pr.phone,
+                pr.user_id,
+                pr.payment_id,
+                pr.screenshot,
+                pr.status,
+                DATE_FORMAT(
+                    pr.created_at,
+                    '%d-%m-%Y'
+                ) AS created_at,
 
-            pr.id,
-            pr.full_name,
-            pr.phone,
-            pr.user_id,
-            pr.payment_id,
-            pr.screenshot
-            
+                p.name AS payment_name,
+                p.phone AS payment_phone,
+                p.image AS payment_image,
 
-            p.name,
-            p.phone,
-            p.logo,
-            
-
-            u.username,
-            u.email
+                u.username,
+                u.email
 
             FROM premiums pr
 
-
             JOIN payments p
-            ON pr.payment_id = p.id
+                ON pr.payment_id = p.id
 
+            JOIN users u
+                ON pr.user_id = u.id
 
-            JOIN user u 
-            ON pr.user_id  = u.id
-
-            WHERE pr.id = ?
-            ORDER BY pr.id DESC 
+            ORDER BY pr.id DESC
             `
-        )
+        );
+
+        return res.status(200).json({
+            success: true,
+            data
+        });
 
     } catch (error) {
         console.log(error);
@@ -169,4 +173,3 @@ export const premiumRequest = asyncHandel(async (req, res) => {
         });
     }
 });
-

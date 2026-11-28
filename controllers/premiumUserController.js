@@ -9,11 +9,7 @@ import { v4 as uuid } from "uuid";
 
 export const premiumUser = asyncHandel(async (req, res) => {
     try {
-
-        let {
-            payment_id, full_name, phone,
-        } = req.body;
-
+        const { payment_id, full_name, phone } = req.body;
 
         if (req.user.role !== "user") {
             return res.status(403).json({
@@ -29,23 +25,33 @@ export const premiumUser = asyncHandel(async (req, res) => {
             });
         }
 
-        const payment = await db.query("SELECT * FROM payments WHERE id = ?", payment_id);
+        const [payment] = await db.query(
+            "SELECT * FROM payments WHERE id = ?",
+            [payment_id]
+        );
+
         if (payment.length === 0) {
             return res.status(404).json({
-                message: "Payment Id Not Found!",
-                success: false
-            })
+                success: false,
+                message: "Payment Id Not Found!"
+            });
         }
 
-        const paymentId = payment[0].id
-        const [users] = await db.query("SELECT * FROM users WHERE id = ?", [req.user.id]);
+        const paymentId = payment[0].id;
+
+        const [users] = await db.query(
+            "SELECT * FROM users WHERE id = ?",
+            [req.user.id]
+        );
+
         if (users.length === 0) {
             return res.status(404).json({
-                message: "User Id Not Found!",
-                success: false
-            })
+                success: false,
+                message: "User Id Not Found!"
+            });
         }
-        const userId = users[0].id
+
+        const userId = users[0].id;
 
         const uploadFolder = path.join(process.cwd(), "images", "premium");
 
@@ -53,30 +59,24 @@ export const premiumUser = asyncHandel(async (req, res) => {
             fs.mkdirSync(uploadFolder, { recursive: true });
         }
 
-        // Image Upload
-        let imagePaths = [];
+        let imagePath = null;
 
-        if (req.file && req.file.length > 0) {
+        if (req.file) {
+            const fileName = `${uuid()}.webp`;
 
-            for (const file of req.file) {
+            const savePath = path.join(uploadFolder, fileName);
 
-                const fileName = `${uuid()}.webp`;
+            await sharp(req.file.buffer)
+                .resize({
+                    width: 1920,
+                    withoutEnlargement: true
+                })
+                .webp({
+                    quality: 90
+                })
+                .toFile(savePath);
 
-                const savePath = path.join(uploadFolder, fileName);
-
-                await sharp(file.buffer)
-                    .resize({
-                        width: 1920,
-                        withoutEnlargement: true
-                    })
-                    .webp({
-                        quality: 90
-                    })
-                    .toFile(savePath);
-
-                imagePaths.push(`images/premium/${fileName}`);
-            }
-
+            imagePath = `images/premium/${fileName}`;
         }
 
         const [data] = await db.query(
@@ -89,14 +89,14 @@ export const premiumUser = asyncHandel(async (req, res) => {
                 user_id,
                 screenshot
             )
-            VALUES (?,?,?,?,?)
+            VALUES (?, ?, ?, ?, ?)
             `,
             [
                 paymentId,
                 full_name,
                 phone,
                 userId,
-                imagePaths
+                imagePath
             ]
         );
 
@@ -105,16 +105,16 @@ export const premiumUser = asyncHandel(async (req, res) => {
             message: "Premium User Request Successfully",
             data
         });
+
     } catch (error) {
         console.log(error);
+
         return res.status(500).json({
             success: false,
             message: error.message
         });
-
     }
 });
-
 
 export const premiumRequest = asyncHandel(async (req, res) => {
     try {

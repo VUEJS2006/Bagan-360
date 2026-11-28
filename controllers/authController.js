@@ -129,7 +129,7 @@ export const verifyOTP = asyncHandel(async (req, res) => {
             });
         }
 
-        await connection.query("INSERT INTO users (username,email,password,gender,phone,address,region,township,role,app_version,membership_type) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        await connection.query("INSERT INTO users (username,email,password,gender,phone,address,region,township,role,app_version,membership_type) VALUES (?,?,?,?,?,?,?,?,?,?)",
             [
                 user.username,
                 user.email,

@@ -1,16 +1,21 @@
 import multer from "multer";
 import path from "path";
 
+
+
 const storage = multer.memoryStorage();
 
 export const upload = multer({
     storage,
 
     limits: {
-        fileSize: 20 * 1024 * 1024 // 20MB
+        fileSize: 20 * 1024 * 1024
     },
 
     fileFilter: (req, file, cb) => {
+
+        console.log("Mimetype:", file.mimetype);
+        console.log("Extension:", path.extname(file.originalname));
 
         const allowTypes = [
             "image/jpeg",
@@ -18,7 +23,8 @@ export const upload = multer({
             "image/png",
             "image/webp",
             "image/avif",
-             "image/svg",
+            "image/heic",
+            "image/heif"
         ];
 
         const ext = path.extname(file.originalname).toLowerCase();
@@ -29,7 +35,8 @@ export const upload = multer({
             ".png",
             ".webp",
             ".avif",
-            ".svg"
+            ".heic",
+            ".heif"
         ];
 
         if (

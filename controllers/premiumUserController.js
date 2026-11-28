@@ -3,6 +3,7 @@ import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
 import sharp from "sharp";
+import { json } from "stream/consumers";
 
 import { v4 as uuid } from "uuid";
 
@@ -173,3 +174,41 @@ export const premiumRequest = asyncHandel(async (req, res) => {
         });
     }
 });
+
+export const premiumApproved = asyncHandel(async (req, res) => {
+    try {
+
+        const { id } = req.params;
+        const [premium] = await db.query("SELECT * FROM premiums WHERE id = ?", [id]);
+        if (premium.length === 0) {
+            return res.status(404), json({
+                message: "Id Not Found!",
+                success: false
+            })
+        }
+        const userId = premium[0].user_id;
+        const [data] = await db.query(
+            `
+            UPDATE premiums SET 
+            status = 'approved' WHERE id = ?
+            `,
+            [
+                id
+            ]
+        );
+
+        await db.query("UPDATE users SET membership_type = 'premium' WHERE id = ?", [userId]);
+        return res.status(200).json({
+            message: "Approved Success",
+            success: true,
+            data
+
+        })
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            message: error.message,
+            success: false
+        });
+    }
+})

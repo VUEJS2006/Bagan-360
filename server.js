@@ -30,6 +30,9 @@ import taxRouter from "./routers/taxRouter.js"
 import airballonRouter from "./routers/airballonRouter.js"
 import airballonBookingRouter from "./routers/airballoonBookingRouter.js"
 import otherRouter from "./routers/otherRouter.js"
+import paymentRouter from "./routers/paymentRouter.js"
+
+
 
 import cors from "cors"
 import path from "path";
@@ -84,6 +87,10 @@ app.use('/api', taxRouter);
 app.use('/api', airballonRouter);
 app.use('/api', airballonBookingRouter);
 app.use('/api', otherRouter);
+app.use('/api', paymentRouter);
+
+
+
 
 app.listen(PORT, () => {
     console.log(`Server is Connection on ${PORT}`);

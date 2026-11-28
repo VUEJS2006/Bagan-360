@@ -149,13 +149,14 @@ export const paymentUpdate = asyncHandel(async (req, res) => {
         const [data] = await db.query(
             `
             UPDATE payments
-            SET name = ?, phone = ?, image = ?
+            SET name = ?, phone = ?, image = ? 
             WHERE id = ?
             `,
             [
                 name,
                 phone,
-                updateImage
+                updateImage,
+                id
             ]
         );
 

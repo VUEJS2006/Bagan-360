@@ -45,6 +45,7 @@ export const register = asyncHandel(async (req, res) => {
                 township,
                 region,
                 address,
+                membership_type: "normal",
                 app_version: app_version ?? null,
                 role: "user"
 
@@ -128,7 +129,7 @@ export const verifyOTP = asyncHandel(async (req, res) => {
             });
         }
 
-        await connection.query("INSERT INTO users (username,email,password,gender,phone,address,region,township,role,app_version) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        await connection.query("INSERT INTO users (username,email,password,gender,phone,address,region,township,role,app_version,membership_type) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             [
                 user.username,
                 user.email,
@@ -139,6 +140,7 @@ export const verifyOTP = asyncHandel(async (req, res) => {
                 user.region,
                 user.township,
                 user.role,
+                user.membership_type || "normal",
                 user.app_version ?? null,
 
             ]
@@ -382,7 +384,8 @@ export const login = asyncHandel(async (req, res) => {
                 township: user.township,
                 address: user.address,
                 image: user.image,
-                app_version: user.app_version
+                app_version: user.app_version,
+                membership_type: user.membership_type || "normal"
             },
             shop: shop
                 ? {

@@ -140,8 +140,8 @@ export const verifyOTP = asyncHandel(async (req, res) => {
                 user.region,
                 user.township,
                 user.role,
-                user.membership_type || "normal",
                 user.app_version ?? null,
+                user.membership_type || "normal"
 
             ]
         );

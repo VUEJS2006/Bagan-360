@@ -18,13 +18,13 @@ const saveHotelImage = async (file, uploadFolder) => {
     const fileName = `${uuid()}.webp`;
 
     await sharp(file.buffer)
-        // .resize({
-        //     width: 1920,
-        //     withoutEnlargement: true
-        // })
-        // .webp({
-        //     quality: 90
-        // })
+        .resize({
+            width: 1920,
+            withoutEnlargement: true
+        })
+        .webp({
+            quality: 90
+        })
         .toFile(path.join(uploadFolder, fileName));
 
     return `images/hotel/${fileName}`;

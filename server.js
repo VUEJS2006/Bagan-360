@@ -32,6 +32,7 @@ import airballonBookingRouter from "./routers/airballoonBookingRouter.js"
 import otherRouter from "./routers/otherRouter.js"
 import paymentRouter from "./routers/paymentRouter.js"
 import premiumUserRouter from "./routers/premiumUserRouter.js"
+import { uploadErrorHandler } from "./middlewares/upload.js";
 
 
 import cors from "cors"
@@ -90,7 +91,7 @@ app.use('/api', otherRouter);
 app.use('/api', paymentRouter);
 app.use('/api', premiumUserRouter);
 
-
+app.use(uploadErrorHandler);
 
 app.listen(PORT, () => {
     console.log(`Server is Connection on ${PORT}`);

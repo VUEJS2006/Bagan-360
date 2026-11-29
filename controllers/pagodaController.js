@@ -2,8 +2,8 @@ import db from "../config/db.js";
 import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
-import sharp from "sharp";
-import { v4 as uuid } from "uuid";
+// import sharp from "sharp";
+import { saveOriginalImage } from "../helper/imageUpload.js";
 
 
 export const pagodaCreate = asyncHandel(async (req, res) => {
@@ -55,21 +55,24 @@ export const pagodaCreate = asyncHandel(async (req, res) => {
 
             for (const file of req.files) {
 
-                const fileName = `${uuid()}.webp`;
-
-                const savePath = path.join(uploadFolder, fileName);
-
-                await sharp(file.buffer)
-                    .resize({
-                        width: 1920,
-                        withoutEnlargement: true
-                    })
-                    .webp({
-                        quality: 90
-                    })
-                    .toFile(savePath);
-
-                imagePaths.push(`images/pagoda/${fileName}`);
+                // const fileName = `${uuid()}.webp`;
+                //
+                // const savePath = path.join(uploadFolder, fileName);
+                //
+                // await sharp(file.buffer)
+                //     .resize({
+                //         width: 1920,
+                //         withoutEnlargement: true
+                //     })
+                //     .webp({
+                //         quality: 90
+                //     })
+                //     .toFile(savePath);
+                //
+                // imagePaths.push(`images/pagoda/${fileName}`);
+                imagePaths.push(
+                    await saveOriginalImage(file, uploadFolder, "pagoda")
+                );
             }
 
         }
@@ -342,22 +345,27 @@ export const pagodaUpdate = asyncHandel(async (req, res) => {
 
             for (const file of req.files) {
 
-                const fileName = `${uuid()}.webp`;
-
-                const savePath = path.join(
+                // const fileName = `${uuid()}.webp`;
+                //
+                // const savePath = path.join(
+                //     uploadFolder,
+                //     fileName
+                // );
+                //
+                // await sharp(file.buffer)
+                //     .resize({
+                //         width: 1920,
+                //         withoutEnlargement: true
+                //     })
+                //     .webp({
+                //         quality: 90
+                //     })
+                //     .toFile(savePath);
+                const imagePath = await saveOriginalImage(
+                    file,
                     uploadFolder,
-                    fileName
+                    "pagoda"
                 );
-
-                await sharp(file.buffer)
-                    .resize({
-                        width: 1920,
-                        withoutEnlargement: true
-                    })
-                    .webp({
-                        quality: 90
-                    })
-                    .toFile(savePath);
 
                 await db.query(
                     `
@@ -367,7 +375,7 @@ export const pagodaUpdate = asyncHandel(async (req, res) => {
                     `,
                     [
                         id,
-                        `images/pagoda/${fileName}`
+                        imagePath
                     ]
                 );
 

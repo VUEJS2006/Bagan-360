@@ -2,8 +2,8 @@ import db from "../config/db.js";
 import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
-import sharp from "sharp";
-import { v4 as uuid } from "uuid";
+// import sharp from "sharp";
+import { saveOriginalImage } from "../helper/imageUpload.js";
 
 
 export const eBikeCreate = asyncHandel(async (req, res) => {
@@ -129,7 +129,7 @@ export const eBikeCreate = asyncHandel(async (req, res) => {
         }
 
 
-      
+
 
 
         const uploadFolder = path.join(
@@ -148,24 +148,27 @@ export const eBikeCreate = asyncHandel(async (req, res) => {
 
         if (req.file) {
 
-            const fileName = `${uuid()}.webp`;
-
-            const savePath = path.join(
+            // const fileName = `${uuid()}.webp`;
+            //
+            // const savePath = path.join(
+            //     uploadFolder,
+            //     fileName
+            // );
+            //
+            // await sharp(req.file.buffer)
+            //     .resize({
+            //         width: 1920,
+            //         withoutEnlargement: true
+            //     })
+            //     .webp({
+            //         quality: 90
+            //     })
+            //     .toFile(savePath);
+            imagePath = await saveOriginalImage(
+                req.file,
                 uploadFolder,
-                fileName
+                "e-bike"
             );
-
-            await sharp(req.file.buffer)
-                .resize({
-                    width: 1920,
-                    withoutEnlargement: true
-                })
-                .webp({
-                    quality: 90
-                })
-                .toFile(savePath);
-
-            imagePath = `images/e-bike/${fileName}`;
         }
 
 
@@ -612,7 +615,7 @@ export const eBikeUpdate = asyncHandel(async (req, res) => {
         }
 
 
-    
+
 
         let updateImage = bike[0].image;
 
@@ -648,26 +651,27 @@ export const eBikeUpdate = asyncHandel(async (req, res) => {
 
 
             // New image
-            const fileName = `${uuid()}.webp`;
-
-            const savePath = path.join(
+            // const fileName = `${uuid()}.webp`;
+            //
+            // const savePath = path.join(
+            //     uploadFolder,
+            //     fileName
+            // );
+            //
+            // await sharp(req.file.buffer)
+            //     .resize({
+            //         width: 1920,
+            //         withoutEnlargement: true
+            //     })
+            //     .webp({
+            //         quality: 90
+            //     })
+            //     .toFile(savePath);
+            updateImage = await saveOriginalImage(
+                req.file,
                 uploadFolder,
-                fileName
+                "e-bike"
             );
-
-
-            await sharp(req.file.buffer)
-                .resize({
-                    width: 1920,
-                    withoutEnlargement: true
-                })
-                .webp({
-                    quality: 90
-                })
-                .toFile(savePath);
-
-
-            updateImage = `images/e-bike/${fileName}`;
         }
 
 

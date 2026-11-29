@@ -3,11 +3,11 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import fs from "fs"
 import path from "path"
-import sharp from "sharp";
+// import sharp from "sharp";
 import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import { generateOTP } from "../helper/generatorOTP.js";
 import { sendMail, sentOTP } from "../helper/mail.js";
-import { v4 as uuid } from "uuid";
+import { saveOriginalImage } from "../helper/imageUpload.js";
 
 // User
 export const register = asyncHandel(async (req, res) => {
@@ -1046,20 +1046,22 @@ export const userProfileEdit = asyncHandel(async (req, res) => {
             if (!fs.existsSync(uploadFolder)) {
                 fs.mkdirSync(uploadFolder, { recursive: true })
             }
-            const fileName = `${uuid()}.webp`;
-            const savePath = path.join(uploadFolder, fileName);
-            await sharp(req.file.buffer)
-                .resize({
-                    width: 1920,
-                    withoutEnlargement: true
-                })
-                .webp({
-                    quality: 90
-                })
-                .toFile(savePath);
-
-
-            newImageUpdate = `images/authentication/${fileName}`;
+            // const fileName = `${uuid()}.webp`;
+            // const savePath = path.join(uploadFolder, fileName);
+            // await sharp(req.file.buffer)
+            //     .resize({
+            //         width: 1920,
+            //         withoutEnlargement: true
+            //     })
+            //     .webp({
+            //         quality: 90
+            //     })
+            //     .toFile(savePath);
+            newImageUpdate = await saveOriginalImage(
+                req.file,
+                uploadFolder,
+                "authentication"
+            );
 
         }
         const [data] = await db.query("UPDATE users SET username = ?,email = ?,phone = ? ,address = ?,region = ?,township = ?,image = ? WHERE id = ?",
@@ -1135,19 +1137,22 @@ export const shopProfileUpdate = asyncHandel(async (req, res) => {
             if (!fs.existsSync(uploadFolder)) {
                 fs.mkdirSync(uploadFolder, { recursive: true })
             }
-            const fileName = `${uuid()}.webp`;
-            const savePath = path.join(uploadFolder, fileName)
-            await sharp(req.file.buffer)
-                .resize({
-                    width: 1920,
-                    withoutEnlargement: true
-                })
-                .webp({
-                    quality: 90
-                })
-                .toFile(savePath);
-
-            updateProfileImage = `images/authentication/${fileName}`;
+            // const fileName = `${uuid()}.webp`;
+            // const savePath = path.join(uploadFolder, fileName)
+            // await sharp(req.file.buffer)
+            //     .resize({
+            //         width: 1920,
+            //         withoutEnlargement: true
+            //     })
+            //     .webp({
+            //         quality: 90
+            //     })
+            //     .toFile(savePath);
+            updateProfileImage = await saveOriginalImage(
+                req.file,
+                uploadFolder,
+                "authentication"
+            );
         }
         const [data] = await db.query(
             `

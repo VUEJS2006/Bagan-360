@@ -2,8 +2,8 @@ import db from "../config/db.js";
 import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
-import sharp from "sharp";
-import { v4 as uuid } from "uuid";
+// import sharp from "sharp";
+import { saveOriginalImage } from "../helper/imageUpload.js";
 
 
 const saveAirballonImage = async (file, uploadFolder) => {
@@ -15,19 +15,20 @@ const saveAirballonImage = async (file, uploadFolder) => {
         });
     }
 
-    const fileName = `${uuid()}.webp`;
-
-    await sharp(file.buffer)
-        .resize({
-            width: 1920,
-            withoutEnlargement: true
-        })
-        .webp({
-            quality: 90
-        })
-        .toFile(path.join(uploadFolder, fileName));
-
-    return `images/airballon/${fileName}`;
+    // const fileName = `${uuid()}.webp`;
+    //
+    // await sharp(file.buffer)
+    //     .resize({
+    //         width: 1920,
+    //         withoutEnlargement: true
+    //     })
+    //     .webp({
+    //         quality: 90
+    //     })
+    //     .toFile(path.join(uploadFolder, fileName));
+    //
+    // return `images/airballon/${fileName}`;
+    return saveOriginalImage(file, uploadFolder, "airballon");
 };
 
 export const airballonCreate = asyncHandel(async (req, res) => {

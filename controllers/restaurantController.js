@@ -2,8 +2,8 @@ import db from "../config/db.js";
 import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
-import sharp from "sharp";
-import { v4 as uuid } from "uuid";
+// import sharp from "sharp";
+import { saveOriginalImage } from "../helper/imageUpload.js";
 
 export const restMenuCreate = asyncHandel(async (req, res) => {
     try {
@@ -199,24 +199,27 @@ export const restMenuCreate = asyncHandel(async (req, res) => {
                 });
             }
 
-            const fileName = `${uuid()}.webp`;
-
-            const savePath = path.join(
+            // const fileName = `${uuid()}.webp`;
+            //
+            // const savePath = path.join(
+            //     uploadFolder,
+            //     fileName
+            // );
+            //
+            // await sharp(req.file.buffer)
+            //     .resize({
+            //         width: 1920,
+            //         withoutEnlargement: true
+            //     })
+            //     .webp({
+            //         quality: 90
+            //     })
+            //     .toFile(savePath);
+            imagePath = await saveOriginalImage(
+                req.file,
                 uploadFolder,
-                fileName
+                "res_menu"
             );
-
-            await sharp(req.file.buffer)
-                .resize({
-                    width: 1920,
-                    withoutEnlargement: true
-                })
-                .webp({
-                    quality: 90
-                })
-                .toFile(savePath);
-
-            imagePath = `images/res_menu/${fileName}`;
         }
 
         // =========================
@@ -814,24 +817,27 @@ export const resMenuUpdate = asyncHandel(async (req, res) => {
                 });
             }
 
-            const fileName = `${uuid()}.webp`;
-
-            const savePath = path.join(
+            // const fileName = `${uuid()}.webp`;
+            //
+            // const savePath = path.join(
+            //     uploadFolder,
+            //     fileName
+            // );
+            //
+            // await sharp(req.file.buffer)
+            //     .resize({
+            //         width: 1920,
+            //         withoutEnlargement: true
+            //     })
+            //     .webp({
+            //         quality: 90
+            //     })
+            //     .toFile(savePath);
+            updateImage = await saveOriginalImage(
+                req.file,
                 uploadFolder,
-                fileName
+                "res_menu"
             );
-
-            await sharp(req.file.buffer)
-                .resize({
-                    width: 1920,
-                    withoutEnlargement: true
-                })
-                .webp({
-                    quality: 90
-                })
-                .toFile(savePath);
-
-            updateImage = `images/res_menu/${fileName}`;
         }
 
         // =========================

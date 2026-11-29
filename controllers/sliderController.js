@@ -2,8 +2,8 @@ import db from "../config/db.js";
 import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
-import sharp from "sharp";
-import { v4 as uuid } from "uuid";
+// import sharp from "sharp";
+import { saveOriginalImage } from "../helper/imageUpload.js";
 
 
 
@@ -29,18 +29,21 @@ export const sliderCreate = asyncHandel(async (req, res) => {
         let imagePath = null;
 
         if (req.file) {
-            const fileName = `${uuid()}.webp`;
-            const savePath = path.join(uploadFolder, fileName);
-
-            await sharp(req.file.buffer)
-                .resize({
-                    width: 1920,
-                    withoutEnlargement: true
-                })
-                .webp({ quality: 90 })
-                .toFile(savePath);
-
-            imagePath = `images/slider/${fileName}`;
+            // const fileName = `${uuid()}.webp`;
+            // const savePath = path.join(uploadFolder, fileName);
+            //
+            // await sharp(req.file.buffer)
+            //     .resize({
+            //         width: 1920,
+            //         withoutEnlargement: true
+            //     })
+            //     .webp({ quality: 90 })
+            //     .toFile(savePath);
+            imagePath = await saveOriginalImage(
+                req.file,
+                uploadFolder,
+                "slider"
+            );
         }
 
         const [data] = await db.query(
@@ -152,18 +155,21 @@ export const sliderUpdate = asyncHandel(async (req, res) => {
                 });
             }
 
-            const fileName = `${uuid()}.webp`;
-            const savePath = path.join(uploadFolder, fileName);
-
-            await sharp(req.file.buffer)
-                .resize({
-                    width: 1920,
-                    withoutEnlargement: true
-                })
-                .webp({ quality: 90 })
-                .toFile(savePath);
-
-            updateImage = `images/slider/${fileName}`;
+            // const fileName = `${uuid()}.webp`;
+            // const savePath = path.join(uploadFolder, fileName);
+            //
+            // await sharp(req.file.buffer)
+            //     .resize({
+            //         width: 1920,
+            //         withoutEnlargement: true
+            //     })
+            //     .webp({ quality: 90 })
+            //     .toFile(savePath);
+            updateImage = await saveOriginalImage(
+                req.file,
+                uploadFolder,
+                "slider"
+            );
         }
 
         const [data] = await db.query(

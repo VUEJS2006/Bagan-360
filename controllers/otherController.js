@@ -3,7 +3,7 @@ import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
 // import sharp from "sharp";
-import { saveOriginalImage } from "../helper/imageUpload.js";
+import { saveCompressedImage } from "../helper/imageUpload.js";
 
 
 const saveOtherImage = async (file, uploadFolder) => {
@@ -28,7 +28,7 @@ const saveOtherImage = async (file, uploadFolder) => {
     //     .toFile(path.join(uploadFolder, fileName));
     //
     // return `images/other/${fileName}`;
-    return saveOriginalImage(file, uploadFolder, "other");
+    return saveCompressedImage(file, uploadFolder, "other");
 };
 
 export const otherCreate = asyncHandel(async (req, res) => {

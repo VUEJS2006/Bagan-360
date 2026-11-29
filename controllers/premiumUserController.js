@@ -5,7 +5,7 @@ import path from "path";
 // import sharp from "sharp";
 import { json } from "stream/consumers";
 
-import { saveOriginalImage } from "../helper/imageUpload.js";
+import { saveCompressedImage } from "../helper/imageUpload.js";
 
 
 export const premiumUser = asyncHandel(async (req, res) => {
@@ -76,7 +76,7 @@ export const premiumUser = asyncHandel(async (req, res) => {
             //         quality: 90
             //     })
             //     .toFile(savePath);
-            imagePath = await saveOriginalImage(
+            imagePath = await saveCompressedImage(
                 req.file,
                 uploadFolder,
                 "premium"

@@ -7,7 +7,7 @@ import path from "path"
 import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import { generateOTP } from "../helper/generatorOTP.js";
 import { sendMail, sentOTP } from "../helper/mail.js";
-import { saveOriginalImage } from "../helper/imageUpload.js";
+import { saveCompressedImage } from "../helper/imageUpload.js";
 
 // User
 export const register = asyncHandel(async (req, res) => {
@@ -1057,7 +1057,7 @@ export const userProfileEdit = asyncHandel(async (req, res) => {
             //         quality: 90
             //     })
             //     .toFile(savePath);
-            newImageUpdate = await saveOriginalImage(
+            newImageUpdate = await saveCompressedImage(
                 req.file,
                 uploadFolder,
                 "authentication"
@@ -1148,7 +1148,7 @@ export const shopProfileUpdate = asyncHandel(async (req, res) => {
             //         quality: 90
             //     })
             //     .toFile(savePath);
-            updateProfileImage = await saveOriginalImage(
+            updateProfileImage = await saveCompressedImage(
                 req.file,
                 uploadFolder,
                 "authentication"

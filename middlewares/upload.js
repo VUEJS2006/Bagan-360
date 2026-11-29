@@ -7,7 +7,7 @@ export const upload = multer({
     storage,
 
     limits: {
-        fileSize: 50 * 5000 * 5000
+        fileSize: 50 * 1024 * 1024
     },
 
     fileFilter: (req, file, cb) => {

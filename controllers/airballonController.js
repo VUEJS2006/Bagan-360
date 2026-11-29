@@ -3,7 +3,7 @@ import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
 // import sharp from "sharp";
-import { saveOriginalImage } from "../helper/imageUpload.js";
+import { saveCompressedImage } from "../helper/imageUpload.js";
 
 
 const saveAirballonImage = async (file, uploadFolder) => {
@@ -28,7 +28,7 @@ const saveAirballonImage = async (file, uploadFolder) => {
     //     .toFile(path.join(uploadFolder, fileName));
     //
     // return `images/airballon/${fileName}`;
-    return saveOriginalImage(file, uploadFolder, "airballon");
+    return saveCompressedImage(file, uploadFolder, "airballon");
 };
 
 export const airballonCreate = asyncHandel(async (req, res) => {

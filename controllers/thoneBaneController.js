@@ -3,7 +3,7 @@ import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
 // import sharp from "sharp";
-import { saveOriginalImage } from "../helper/imageUpload.js";
+import { saveCompressedImage } from "../helper/imageUpload.js";
 
 export const thonebaneCreate = asyncHandel(async (req, res) => {
     try {
@@ -123,7 +123,7 @@ export const thonebaneCreate = asyncHandel(async (req, res) => {
             //     })
             //     .webp({ quality: 90 })
             //     .toFile(savePath);
-            imagePath = await saveOriginalImage(
+            imagePath = await saveCompressedImage(
                 req.file,
                 uploadFolder,
                 "thonebane"
@@ -493,7 +493,7 @@ export const thonebaneUpdate = asyncHandel(async (req, res) => {
             //     })
             //     .webp({ quality: 90 })
             //     .toFile(savePath);
-            updatedImageString = await saveOriginalImage(
+            updatedImageString = await saveCompressedImage(
                 req.file,
                 uploadFolder,
                 "thonebane"

@@ -3,7 +3,7 @@ import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
 // import sharp from "sharp";
-import { saveOriginalImage } from "../helper/imageUpload.js";
+import { saveCompressedImage } from "../helper/imageUpload.js";
 
 export const restMenuCreate = asyncHandel(async (req, res) => {
     try {
@@ -215,7 +215,7 @@ export const restMenuCreate = asyncHandel(async (req, res) => {
             //         quality: 90
             //     })
             //     .toFile(savePath);
-            imagePath = await saveOriginalImage(
+            imagePath = await saveCompressedImage(
                 req.file,
                 uploadFolder,
                 "res_menu"
@@ -833,7 +833,7 @@ export const resMenuUpdate = asyncHandel(async (req, res) => {
             //         quality: 90
             //     })
             //     .toFile(savePath);
-            updateImage = await saveOriginalImage(
+            updateImage = await saveCompressedImage(
                 req.file,
                 uploadFolder,
                 "res_menu"

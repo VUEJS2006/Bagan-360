@@ -3,7 +3,7 @@ import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
 // import sharp from "sharp";
-import { saveOriginalImage } from "../helper/imageUpload.js";
+import { saveCompressedImage } from "../helper/imageUpload.js";
 
 
 export const pagodaCreate = asyncHandel(async (req, res) => {
@@ -71,7 +71,7 @@ export const pagodaCreate = asyncHandel(async (req, res) => {
                 //
                 // imagePaths.push(`images/pagoda/${fileName}`);
                 imagePaths.push(
-                    await saveOriginalImage(file, uploadFolder, "pagoda")
+                    await saveCompressedImage(file, uploadFolder, "pagoda")
                 );
             }
 
@@ -361,7 +361,7 @@ export const pagodaUpdate = asyncHandel(async (req, res) => {
                 //         quality: 90
                 //     })
                 //     .toFile(savePath);
-                const imagePath = await saveOriginalImage(
+                const imagePath = await saveCompressedImage(
                     file,
                     uploadFolder,
                     "pagoda"

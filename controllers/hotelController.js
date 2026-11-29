@@ -3,7 +3,7 @@ import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 import fs from "fs";
 import path from "path";
 // import sharp from "sharp";
-import { saveOriginalImage } from "../helper/imageUpload.js";
+import { saveCompressedImage } from "../helper/imageUpload.js";
 
 
 const saveHotelImage = async (file, uploadFolder) => {
@@ -28,7 +28,7 @@ const saveHotelImage = async (file, uploadFolder) => {
     //     .toFile(path.join(uploadFolder, fileName));
     //
     // return `images/hotel/${fileName}`;
-    return saveOriginalImage(file, uploadFolder, "hotel");
+    return saveCompressedImage(file, uploadFolder, "hotel");
 };
 
 export const hotelCreate = asyncHandel(async (req, res) => {

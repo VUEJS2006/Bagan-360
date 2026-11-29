@@ -50,7 +50,7 @@ export const saveCompressedImage = async (file, uploadFolder, imageDirectory) =>
             withoutEnlargement: true
         })
         .jpeg({
-            quality: 85,
+            quality: 50,
             mozjpeg: true
         })
         .toBuffer();

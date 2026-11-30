@@ -29,10 +29,7 @@ router.post(
     "/admin/hotel/create",
     authenticated,
     upload.fields([
-        { name: "image", maxCount: 1 },
-        { name: "hotel_image1", maxCount: 1 },
-        { name: "hotel_image2", maxCount: 1 },
-        { name: "hotel_image3", maxCount: 1 }
+        { name: "image", maxCount: 1 }
     ]),
     hotelCreate
 );
@@ -47,10 +44,7 @@ router.put(
     "/admin/hotel/update/:id",
     authenticated,
     upload.fields([
-        { name: "image", maxCount: 1 },
-        { name: "hotel_image1", maxCount: 1 },
-        { name: "hotel_image2", maxCount: 1 },
-        { name: "hotel_image3", maxCount: 1 }
+        { name: "image", maxCount: 1 }
     ]),
     hotelUpdate
 );

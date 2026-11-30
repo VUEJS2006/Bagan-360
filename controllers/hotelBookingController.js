@@ -108,9 +108,6 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
                 h.name AS hotel_name,
                 h.price,
                 h.image,
-                h.hotel_image1,
-                h.hotel_image2,
-                h.hotel_image3,
                 h.description AS hotel_description,
 
                 (
@@ -470,9 +467,6 @@ export const hotelMobileBooking = asyncHandel(async (req, res) => {
                 h.name AS hotel_name,
                 h.price,
                 h.image,
-                h.hotel_image1,
-                h.hotel_image2,
-                h.hotel_image3,
                 h.description AS hotel_description,
 
                 (

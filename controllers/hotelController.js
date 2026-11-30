@@ -204,21 +204,6 @@ export const hotelCreate = asyncHandel(async (req, res) => {
             uploadFolder
         );
 
-        const hotel_image1 = await saveHotelImage(
-            req.files?.hotel_image1?.[0],
-            uploadFolder
-        );
-
-        const hotel_image2 = await saveHotelImage(
-            req.files?.hotel_image2?.[0],
-            uploadFolder
-        );
-
-        const hotel_image3 = await saveHotelImage(
-            req.files?.hotel_image3?.[0],
-            uploadFolder
-        );
-
         const [data] = await db.query(
             `
             INSERT INTO hotels
@@ -228,14 +213,11 @@ export const hotelCreate = asyncHandel(async (req, res) => {
                 price,
                 description,
                 image,
-                hotel_image1,
-                hotel_image2,
-                hotel_image3,
                 location,
                 status,
                 is_active
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 shop_id,
@@ -243,9 +225,6 @@ export const hotelCreate = asyncHandel(async (req, res) => {
                 hotelPrice,
                 description,
                 image,
-                hotel_image1,
-                hotel_image2,
-                hotel_image3,
                 location,
                 status ?? "available",
                 active
@@ -312,9 +291,6 @@ export const hotelList = asyncHandel(async (req, res) => {
                     h.location,
                     h.description,
                     h.image,
-                    h.hotel_image1,
-                    h.hotel_image2,
-                    h.hotel_image3,
                     h.status,
                     h.is_active
                 FROM hotels h
@@ -358,9 +334,6 @@ export const hotelList = asyncHandel(async (req, res) => {
                     h.location,
                     h.description,
                     h.image,
-                    h.hotel_image1,
-                    h.hotel_image2,
-                    h.hotel_image3,
                     h.status,
                     h.is_active
                 FROM hotels h
@@ -589,38 +562,10 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             "hotel"
         );
 
-        const imageFields = [
-            "image",
-            "hotel_image1",
-            "hotel_image2",
-            "hotel_image3"
-        ];
-
-        const updatedImages = {
-            image: currentHotel.image,
-            hotel_image1: currentHotel.hotel_image1,
-            hotel_image2: currentHotel.hotel_image2,
-            hotel_image3: currentHotel.hotel_image3
-        };
-
-        const oldImages = [];
-
-        for (const field of imageFields) {
-            const file = req.files?.[field]?.[0];
-
-            if (file) {
-                const newImage = await saveHotelImage(
-                    file,
-                    uploadFolder
-                );
-
-                if (updatedImages[field]) {
-                    oldImages.push(updatedImages[field]);
-                }
-
-                updatedImages[field] = newImage;
-            }
-        }
+        const imageFile = req.files?.image?.[0];
+        const image = imageFile
+            ? await saveHotelImage(imageFile, uploadFolder)
+            : currentHotel.image;
 
         // =========================
         // UPDATE HOTEL
@@ -635,9 +580,6 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
                 description = ?,
                 location = ?,
                 image = ?,
-                hotel_image1 = ?,
-                hotel_image2 = ?,
-                hotel_image3 = ?,
                 status = ?,
                 is_active = ?
             WHERE id = ?
@@ -661,10 +603,7 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
                     ? String(location).trim()
                     : currentHotel.location,
 
-                updatedImages.image,
-                updatedImages.hotel_image1,
-                updatedImages.hotel_image2,
-                updatedImages.hotel_image3,
+                image,
 
                 status !== undefined
                     ? status
@@ -756,14 +695,10 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             }
         }
 
-        // =========================
-        // DELETE OLD IMAGES
-        // =========================
-
-        for (const oldImage of oldImages) {
+        if (imageFile && currentHotel.image) {
             const oldImagePath = path.join(
                 process.cwd(),
-                oldImage
+                currentHotel.image
             );
 
             if (fs.existsSync(oldImagePath)) {
@@ -780,7 +715,7 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             is_active: Boolean(active),
             data: {
                 id: Number(id),
-                ...updatedImages,
+                image,
                 facilities_updated: Array.isArray(facilities),
                 affectedRows: data.affectedRows
             }
@@ -849,10 +784,7 @@ export const hotelDelete = asyncHandel(async (req, res) => {
             SELECT
                 id,
                 shop_id,
-                image,
-                hotel_image1,
-                hotel_image2,
-                hotel_image3
+                image
             FROM hotels
             WHERE id = ?
         `;
@@ -890,23 +822,14 @@ export const hotelDelete = asyncHandel(async (req, res) => {
 
         // DELETE HOTEL IMAGE FILES
 
-        const images = [
-            currentHotel.image,
-            currentHotel.hotel_image1,
-            currentHotel.hotel_image2,
-            currentHotel.hotel_image3
-        ];
+        if (currentHotel.image) {
+            const imagePath = path.join(
+                process.cwd(),
+                currentHotel.image
+            );
 
-        for (const image of images) {
-            if (image) {
-                const imagePath = path.join(
-                    process.cwd(),
-                    image
-                );
-
-                if (fs.existsSync(imagePath)) {
-                    fs.unlinkSync(imagePath);
-                }
+            if (fs.existsSync(imagePath)) {
+                fs.unlinkSync(imagePath);
             }
         }
 
@@ -1111,10 +1034,7 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
                 h.description,
                 h.status,
                 h.is_active,
-                h.image AS hotel_image,
-                h.hotel_image1,
-                h.hotel_image2,
-                h.hotel_image3
+                h.image
 
             FROM hotels h
 
@@ -1165,10 +1085,7 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
             is_active: Boolean(hotel.is_active),
             location: hotel.location,
             description: hotel.description,
-            image: hotel.hotel_image,
-            hotel_image1: hotel.hotel_image1,
-            hotel_image2: hotel.hotel_image2,
-            hotel_image3: hotel.hotel_image3,
+            image: hotel.image,
             facilities: hotel.facilities
         }));
 
@@ -1217,10 +1134,7 @@ export const hotelDetails = asyncHandel(async (req, res) => {
                 h.status,
                 h.is_active,
 
-                h.image AS hotel_image,
-                h.hotel_image1,
-                h.hotel_image2,
-                h.hotel_image3,
+                h.image,
 
                 s.shop_name,
                 s.shop_phone,
@@ -1289,10 +1203,7 @@ export const hotelDetails = asyncHandel(async (req, res) => {
             is_active: Boolean(hotel.is_active),
             description: hotel.description,
 
-            image: hotel.hotel_image,
-            hotel_image1: hotel.hotel_image1,
-            hotel_image2: hotel.hotel_image2,
-            hotel_image3: hotel.hotel_image3,
+            image: hotel.image,
             facilities
         };
 

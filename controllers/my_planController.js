@@ -131,7 +131,7 @@ export const planList = asyncHandel(async (req, res) => {
                         image,
                         location,
                         description
-                    FROM hotels
+                    FROM new_hotels
                     WHERE id = ?
                     `,
                     [plan.item_id]

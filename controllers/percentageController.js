@@ -12,7 +12,7 @@ export const hotelPercentage = async ({ shopId, percent, billingMonth }) => {
 
         FROM hotel_bookings hb
 
-        INNER JOIN hotels h
+        INNER JOIN new_hotels h
             ON hb.hotel_id = h.id
             AND hb.shop_id = h.shop_id
 

@@ -24,7 +24,7 @@ export const hotelBookingCreate = asyncHandel(async (req, res) => {
                 message: "All fields are required!"
             });
         }
-        const [hotel] = await db.query("SELECT id, shop_id FROM hotels WHERE id = ?", [hotel_id]);
+        const [hotel] = await db.query("SELECT id, shop_id FROM new_hotels WHERE id = ?", [hotel_id]);
         if (hotel.length === 0) {
             return res.status(404).json({
                 success: false,
@@ -131,7 +131,7 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
 
             FROM hotel_bookings b
 
-            JOIN hotels h
+            JOIN new_hotels h
                 ON b.hotel_id = h.id
 
             JOIN shops s
@@ -247,7 +247,7 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
 
             FROM hotel_bookings b
 
-            JOIN hotels h
+            JOIN new_hotels h
                 ON b.hotel_id = h.id
         `;
 
@@ -514,7 +514,7 @@ export const hotelMobileBooking = asyncHandel(async (req, res) => {
 
             FROM hotel_bookings b
 
-            JOIN hotels h
+            JOIN new_hotels h
                 ON b.hotel_id = h.id
 
             JOIN shops s

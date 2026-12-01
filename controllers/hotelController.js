@@ -206,7 +206,7 @@ export const hotelCreate = asyncHandel(async (req, res) => {
 
         const [data] = await db.query(
             `
-            INSERT INTO hotels
+            INSERT INTO new_hotels
             (
                 shop_id,
                 name,
@@ -293,7 +293,7 @@ export const hotelList = asyncHandel(async (req, res) => {
                     h.image,
                     h.status,
                     h.is_active
-                FROM hotels h
+                FROM new_hotels h
                 LEFT JOIN shops s
                     ON h.shop_id = s.id
                 ORDER BY h.id ASC
@@ -336,7 +336,7 @@ export const hotelList = asyncHandel(async (req, res) => {
                     h.image,
                     h.status,
                     h.is_active
-                FROM hotels h
+                FROM new_hotels h
                 LEFT JOIN shops s
                     ON h.shop_id = s.id
                 WHERE h.shop_id = ?
@@ -417,7 +417,7 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
         const [hotel] = await db.query(
             `
             SELECT *
-            FROM hotels
+            FROM new_hotels
             WHERE id = ?
             `,
             [id]
@@ -573,7 +573,7 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
 
         const [data] = await db.query(
             `
-            UPDATE hotels
+            UPDATE new_hotels
             SET
                 name = ?,
                 price = ?,
@@ -785,7 +785,7 @@ export const hotelDelete = asyncHandel(async (req, res) => {
                 id,
                 shop_id,
                 image
-            FROM hotels
+            FROM new_hotels
             WHERE id = ?
         `;
 
@@ -814,7 +814,7 @@ export const hotelDelete = asyncHandel(async (req, res) => {
 
         await db.query(
             `
-            DELETE FROM hotels
+            DELETE FROM new_hotels
             WHERE id = ?
             `,
             [id]
@@ -1036,7 +1036,7 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
                 h.is_active,
                 h.image
 
-            FROM hotels h
+            FROM new_hotels h
 
             WHERE h.shop_id = ?
             AND h.is_active = 1
@@ -1141,7 +1141,7 @@ export const hotelDetails = asyncHandel(async (req, res) => {
                 s.shop_address,
                 s.location AS shop_location
 
-            FROM hotels h
+            FROM new_hotels h
 
             INNER JOIN shops s
                 ON h.shop_id = s.id
@@ -1253,7 +1253,7 @@ export const hotelSearch = asyncHandel(async (req, res) => {
                 h.location,
                 h.status,
                 h.is_active
-            FROM hotels h
+            FROM new_hotels h
             WHERE h.is_active = 1
             AND (
                 h.name LIKE ?
@@ -1310,7 +1310,7 @@ export const hotelFilter = asyncHandel(async (req, res) => {
                 h.location,
                 h.status,
                 h.is_active
-            FROM hotels h
+            FROM new_hotels h
             WHERE h.is_active = 1
             `;
         const values = [];

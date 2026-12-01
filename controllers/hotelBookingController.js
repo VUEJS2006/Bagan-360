@@ -339,7 +339,19 @@ export const hotel_bookingApproved = asyncHandel(async (req, res) => {
         }
 
 
-        const [data] = await db.query("UPDATE hotel_bookings SET status ='approved'  WHERE id = ? AND shop_id = ?", [id, shop_id]);
+        let updateQuery = `
+            UPDATE hotel_bookings
+            SET status = 'approved'
+            WHERE id = ?
+        `;
+        const updateParams = [id];
+
+        if (req.user.role === "shop") {
+            updateQuery += " AND shop_id = ?";
+            updateParams.push(shop_id);
+        }
+
+        const [data] = await db.query(updateQuery, updateParams);
 
         return res.status(200).json({
             success: true,
@@ -410,7 +422,19 @@ export const hotel_bookingCancelled = asyncHandel(async (req, res) => {
         }
 
 
-        const [data] = await db.query("UPDATE hotel_bookings SET status ='cancelled'  WHERE id = ? AND shop_id = ?", [id, shop_id]);
+        let updateQuery = `
+            UPDATE hotel_bookings
+            SET status = 'cancelled'
+            WHERE id = ?
+        `;
+        const updateParams = [id];
+
+        if (req.user.role === "shop") {
+            updateQuery += " AND shop_id = ?";
+            updateParams.push(shop_id);
+        }
+
+        const [data] = await db.query(updateQuery, updateParams);
 
         return res.status(200).json({
             success: true,

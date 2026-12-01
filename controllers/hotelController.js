@@ -1230,7 +1230,8 @@ export const hotelSearch = asyncHandel(async (req, res) => {
     try {
 
         const { search = "" } = req.query;
-        if (!search.trim()) {
+        const searchTerm = String(search).trim();
+        if (!searchTerm) {
             return res.status(200).json({
                 success: true,
                 count: 0,
@@ -1238,31 +1239,34 @@ export const hotelSearch = asyncHandel(async (req, res) => {
             });
         }
 
-        const keyword = `%${search}%`;
+        const keyword = `%${searchTerm}%`;
 
         const [data] = await db.query(
             `
             SELECT
-            id,
-            name,
-            type,
-            price,
-            discount,
-            total_amount,
-            DATE_FORMAT(start_date, '%d-%m-%Y') as start_date,
-            DATE_FORMAT(end_date, '%d-%m-%Y') as end_date,
-            description,
-            facilities,
-            image,
-            location,
-            status,
-            is_active
-            FROM
-            hotels
-            WHERE
-            is_active = true
-            AND (name LIKE ? OR type LIKE ? OR location LIKE ? OR facilities LIKE ? OR description LIKE ?)
-            ORDER BY id ASC
+                h.id,
+                h.shop_id,
+                h.name,
+                h.price,
+                h.description,
+                h.image,
+                h.location,
+                h.status,
+                h.is_active
+            FROM hotels h
+            WHERE h.is_active = 1
+            AND (
+                h.name LIKE ?
+                OR h.location LIKE ?
+                OR h.description LIKE ?
+                OR EXISTS (
+                    SELECT 1
+                    FROM hotel_facilities hf
+                    WHERE hf.hotel_id = h.id
+                    AND (hf.name LIKE ? OR hf.description LIKE ?)
+                )
+            )
+            ORDER BY h.id ASC
             `,
             [
                 keyword,
@@ -1289,43 +1293,48 @@ export const hotelSearch = asyncHandel(async (req, res) => {
 
 export const hotelFilter = asyncHandel(async (req, res) => {
     try {
-        const { location = "", name = "", type = "" } = req.query;
+        const {
+            location = "",
+            name = "",
+            type = "",
+            facilities = type
+        } = req.query;
         let sql = `
             SELECT
-            id,
-            name,
-            type,
-            price,
-            discount,
-            total_amount,
-            DATE_FORMAT(start_date, '%d-%m-%Y') as start_date,
-            DATE_FORMAT(end_date, '%d-%m-%Y') as end_date,
-            description,
-            facilities,
-            image,
-            location,
-            status,
-            is_active
-            FROM
-            hotels
-            WHERE
-            is_active = true
+                h.id,
+                h.shop_id,
+                h.name,
+                h.price,
+                h.description,
+                h.image,
+                h.location,
+                h.status,
+                h.is_active
+            FROM hotels h
+            WHERE h.is_active = 1
             `;
         const values = [];
         if (location) {
-            sql += ` AND location LIKE ?`;
+            sql += ` AND h.location LIKE ?`;
             values.push(`%${location}%`)
         }
         if (name) {
-            sql += ` AND name LIKE ?`;
+            sql += ` AND h.name LIKE ?`;
             values.push(`%${name}%`)
         }
-        if (type) {
-            sql += ` AND type LIKE ?`;
-            values.push(`%${type}%`)
+        if (facilities) {
+            sql += `
+                AND EXISTS (
+                    SELECT 1
+                    FROM hotel_facilities hf
+                    WHERE hf.hotel_id = h.id
+                    AND (hf.name LIKE ? OR hf.description LIKE ?)
+                )
+            `;
+            values.push(`%${facilities}%`, `%${facilities}%`)
         }
         sql += `
-         ORDER BY id ASC
+            ORDER BY h.id ASC
         `;
         const [hotel] = await db.query(sql, values);
 

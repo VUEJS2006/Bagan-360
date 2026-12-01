@@ -791,20 +791,6 @@ export const resMenuUpdate = asyncHandel(async (req, res) => {
         let updateImage = menu[0].image;
 
         if (req.file) {
-
-            // Old image delete
-            if (menu[0].image) {
-
-                const oldPath = path.join(
-                    process.cwd(),
-                    menu[0].image
-                );
-
-                if (fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath);
-                }
-            }
-
             const uploadFolder = path.join(
                 process.cwd(),
                 "images",
@@ -901,6 +887,14 @@ export const resMenuUpdate = asyncHandel(async (req, res) => {
                 `,
                 updateValues
             );
+        }
+
+        if (req.file && menu[0].image) {
+            const oldPath = path.join(process.cwd(), menu[0].image);
+
+            if (fs.existsSync(oldPath)) {
+                fs.unlinkSync(oldPath);
+            }
         }
 
         // =========================
@@ -1146,18 +1140,6 @@ export const resMenuDelete = asyncHandel(async (req, res) => {
         // DELETE IMAGE
         // =========================
 
-        if (menu[0].image) {
-
-            const imagePath = path.join(
-                process.cwd(),
-                menu[0].image
-            );
-
-            if (fs.existsSync(imagePath)) {
-                fs.unlinkSync(imagePath);
-            }
-        }
-
         // =========================
         // DELETE MENU
         // =========================
@@ -1169,6 +1151,14 @@ export const resMenuDelete = asyncHandel(async (req, res) => {
             `,
             [id]
         );
+
+        if (menu[0].image) {
+            const imagePath = path.join(process.cwd(), menu[0].image);
+
+            if (fs.existsSync(imagePath)) {
+                fs.unlinkSync(imagePath);
+            }
+        }
 
         return res.status(200).json({
             success: true,

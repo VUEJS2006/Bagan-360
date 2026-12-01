@@ -295,20 +295,6 @@ export const destinationUpdate = asyncHandel(async (req, res) => {
 
         // New Image Upload
         if (req.file) {
-
-            // Delete Old Image
-            if (destination[0].image) {
-
-                const oldPath = path.join(
-                    process.cwd(),
-                    destination[0].image
-                );
-
-                if (fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath);
-                }
-            }
-
             const uploadFolder = path.join(
                 process.cwd(),
                 "images",
@@ -372,6 +358,14 @@ export const destinationUpdate = asyncHandel(async (req, res) => {
             ]
         );
 
+        if (req.file && destination[0].image) {
+            const oldPath = path.join(process.cwd(), destination[0].image);
+
+            if (fs.existsSync(oldPath)) {
+                fs.unlinkSync(oldPath);
+            }
+        }
+
         return res.status(200).json({
             success: true,
             message: "Destination Updated Successfully",
@@ -401,6 +395,8 @@ export const destinationDelete = asyncHandel(async (req, res) => {
             });
         }
 
+        await db.query("DELETE FROM destinations WHERE id = ?", [id]);
+
         if (destination[0].image) {
             const imagePath = path.join(process.cwd(), destination[0].image);
 
@@ -409,7 +405,6 @@ export const destinationDelete = asyncHandel(async (req, res) => {
             }
         }
 
-        await db.query("DELETE FROM destinations WHERE id = ?", [id]);
         res.status(200).json({
             success: true,
             message: "Destination deleted successfully"

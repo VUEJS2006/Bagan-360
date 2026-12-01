@@ -201,6 +201,8 @@ export const paymentDelete = asyncHandel(async (req, res) => {
                 success: false
             })
         }
+        await db.query("DELETE FROM payments WHERE id = ?", [id]);
+
         if (payments[0].image) {
             const imagePath = path.join(process.cwd(), payments[0].image);
 
@@ -209,7 +211,6 @@ export const paymentDelete = asyncHandel(async (req, res) => {
             }
         }
 
-        await db.query("DELETE FROM payments WHERE id = ?", [id]);
         res.status(200).json({
             success: true,
             message: "deleted successfully"

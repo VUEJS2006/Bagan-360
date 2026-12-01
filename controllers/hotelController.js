@@ -614,6 +614,17 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             ]
         );
 
+        if (imageFile && currentHotel.image) {
+            const oldImagePath = path.join(
+                process.cwd(),
+                currentHotel.image
+            );
+
+            if (fs.existsSync(oldImagePath)) {
+                fs.unlinkSync(oldImagePath);
+            }
+        }
+
         // =========================
         // UPDATE FACILITIES
         // =========================
@@ -692,17 +703,6 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
                         [facility.id, id]
                     );
                 }
-            }
-        }
-
-        if (imageFile && currentHotel.image) {
-            const oldImagePath = path.join(
-                process.cwd(),
-                currentHotel.image
-            );
-
-            if (fs.existsSync(oldImagePath)) {
-                fs.unlinkSync(oldImagePath);
             }
         }
 

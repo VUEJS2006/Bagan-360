@@ -617,6 +617,15 @@ export const AccountDelete = asyncHandel(async (req, res) => {
         }
 
         const [data] = await db.query("DELETE FROM users WHERE id = ?", [userID]);
+
+        if (checkUser[0].image) {
+            const imagePath = path.join(process.cwd(), checkUser[0].image);
+
+            if (fs.existsSync(imagePath)) {
+                fs.unlinkSync(imagePath);
+            }
+        }
+
         res.status(200).json({
             success: true,
             message: "User Account Deleted Successfully!",
@@ -1035,13 +1044,6 @@ export const userProfileEdit = asyncHandel(async (req, res) => {
 
         let newImageUpdate = checkUser[0].image;
         if (req.file) {
-            if (checkUser[0].image) {
-                const oldPath = path.join(process.cwd(), checkUser[0].image);
-                if (fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath)
-                }
-            }
-
             const uploadFolder = path.join(process.cwd(), "images", "authentication");
             if (!fs.existsSync(uploadFolder)) {
                 fs.mkdirSync(uploadFolder, { recursive: true })
@@ -1075,6 +1077,15 @@ export const userProfileEdit = asyncHandel(async (req, res) => {
                 userId
             ]
         );
+
+        if (req.file && checkUser[0].image) {
+            const oldPath = path.join(process.cwd(), checkUser[0].image);
+
+            if (fs.existsSync(oldPath)) {
+                fs.unlinkSync(oldPath);
+            }
+        }
+
         return res.status(200).json({
             message: "Profile updated successfully",
             success: true,
@@ -1127,12 +1138,6 @@ export const shopProfileUpdate = asyncHandel(async (req, res) => {
         }
         let updateProfileImage = users[0].image;
         if (req.file) {
-            if (users[0].image) {
-                const oldPath = path.join(process.cwd(), users[0].image)
-                if (fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath)
-                }
-            }
             const uploadFolder = path.join(process.cwd(), "images", "authentication")
             if (!fs.existsSync(uploadFolder)) {
                 fs.mkdirSync(uploadFolder, { recursive: true })
@@ -1173,6 +1178,14 @@ export const shopProfileUpdate = asyncHandel(async (req, res) => {
             ]
         );
 
+        if (req.file && users[0].image) {
+            const oldPath = path.join(process.cwd(), users[0].image);
+
+            if (fs.existsSync(oldPath)) {
+                fs.unlinkSync(oldPath);
+            }
+        }
+
         await db.query(
             `
             UPDATE shops SET
@@ -1196,6 +1209,7 @@ export const shopProfileUpdate = asyncHandel(async (req, res) => {
                 userId
             ]
         );
+
         return res.status(200).json({
             message: "Shop Profile updated successfully",
             success: true,
@@ -1293,19 +1307,6 @@ export const userDelete = asyncHandel(async (req, res) => {
 
 
 
-        if (users[0].image) {
-
-            const oldPath = path.join(
-                process.cwd(),
-                users[0].image
-            );
-
-            if (fs.existsSync(oldPath)) {
-                fs.unlinkSync(oldPath);
-            }
-        }
-
-
         await db.query(
             "DELETE FROM shops WHERE user_id = ?",
             [id]
@@ -1316,6 +1317,14 @@ export const userDelete = asyncHandel(async (req, res) => {
             "DELETE FROM users WHERE id = ?",
             [id]
         );
+
+        if (users[0].image) {
+            const oldPath = path.join(process.cwd(), users[0].image);
+
+            if (fs.existsSync(oldPath)) {
+                fs.unlinkSync(oldPath);
+            }
+        }
 
         return res.status(200).json({
             success: true,
@@ -1487,9 +1496,11 @@ export const shopChangePassword = asyncHandel(async (req, res) => {
 });
 
 export const shopAccountDelete = asyncHandel(async (req, res) => {
+    let connection;
+    let transactionStarted = false;
+
     try {
-        const connection = await db.getConnection();
-        let transactionStarted = false;
+        connection = await db.getConnection();
         const { shopId } = req.params;
         const id = Number(shopId);
         if (req.user.role !== "admin") {
@@ -1527,6 +1538,21 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
         }
         const shop = shops[0];
         const userId = shop.user_id;
+
+        const [users] = await connection.query(
+            "SELECT image FROM users WHERE id = ? FOR UPDATE",
+            [userId]
+        );
+
+        if (users.length === 0) {
+            throw new Error("Shop User not found!");
+        }
+
+        const [deletedShop] = await connection.query(
+            "DELETE FROM shops WHERE id = ?",
+            [id]
+        );
+
         if (deletedShop.affectedRows === 0) {
             throw new Error("Shop Delete Failed!");
         }
@@ -1544,6 +1570,14 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
         await connection.commit();
         transactionStarted = false;
 
+        if (users[0].image) {
+            const imagePath = path.join(process.cwd(), users[0].image);
+
+            if (fs.existsSync(imagePath)) {
+                fs.unlinkSync(imagePath);
+            }
+        }
+
         return res.status(200).json({
             success: true,
             message: "Shop Account Delete Success!",
@@ -1558,7 +1592,7 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
 
     } catch (error) {
 
-        if (transactionStarted) {
+        if (connection && transactionStarted) {
             await connection.rollback();
         }
 
@@ -1570,6 +1604,8 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
         });
 
     } finally {
-        connection.release();
+        if (connection) {
+            connection.release();
+        }
     }
 })

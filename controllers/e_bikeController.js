@@ -619,23 +619,7 @@ export const eBikeUpdate = asyncHandel(async (req, res) => {
 
         let updateImage = bike[0].image;
 
-
         if (req.file) {
-
-            // Delete old image
-            if (bike[0].image) {
-
-                const oldPath = path.join(
-                    process.cwd(),
-                    bike[0].image
-                );
-
-                if (fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath);
-                }
-            }
-
-
             // Upload folder
             const uploadFolder = path.join(
                 process.cwd(),
@@ -731,6 +715,13 @@ export const eBikeUpdate = asyncHandel(async (req, res) => {
             ]
         );
 
+        if (req.file && bike[0].image) {
+            const oldPath = path.join(process.cwd(), bike[0].image);
+
+            if (fs.existsSync(oldPath)) {
+                fs.unlinkSync(oldPath);
+            }
+        }
 
         return res.status(200).json({
             success: true,
@@ -816,18 +807,6 @@ export const eBikeDelete = asyncHandel(async (req, res) => {
         }
 
 
-        if (bike[0].image) {
-
-            const imagePath = path.join(
-                process.cwd(),
-                bike[0].image
-            );
-
-            if (fs.existsSync(imagePath)) {
-                fs.unlinkSync(imagePath);
-            }
-        }
-
         const [data] = await db.query(
             `
             DELETE FROM e_bikes
@@ -836,6 +815,13 @@ export const eBikeDelete = asyncHandel(async (req, res) => {
             [id]
         );
 
+        if (bike[0].image) {
+            const imagePath = path.join(process.cwd(), bike[0].image);
+
+            if (fs.existsSync(imagePath)) {
+                fs.unlinkSync(imagePath);
+            }
+        }
 
         return res.status(200).json({
             success: true,

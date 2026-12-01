@@ -228,6 +228,8 @@ export const sliderDelete = asyncHandel(async (req, res) => {
                 success: false
             })
         }
+        await db.query("DELETE FROM sliders WHERE id = ?", [id]);
+
         if (sliders[0].image) {
             const imagePath = path.join(process.cwd(), sliders[0].image);
 
@@ -236,7 +238,6 @@ export const sliderDelete = asyncHandel(async (req, res) => {
             }
         }
 
-        await db.query("DELETE FROM sliders WHERE id = ?", [id]);
         res.status(200).json({
             success: true,
             message: "Slider deleted successfully"

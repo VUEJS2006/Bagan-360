@@ -498,17 +498,6 @@ export const thonebaneUpdate = asyncHandel(async (req, res) => {
                 uploadFolder,
                 "thonebane"
             );
-
-            if (current.image) {
-                const oldPath = path.join(
-                    process.cwd(),
-                    current.image
-                );
-
-                if (fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath);
-                }
-            }
         }
 
         const [data] = await db.query(
@@ -541,6 +530,14 @@ export const thonebaneUpdate = asyncHandel(async (req, res) => {
                 id
             ]
         );
+
+        if (req.file && current.image) {
+            const oldPath = path.join(process.cwd(), current.image);
+
+            if (fs.existsSync(oldPath)) {
+                fs.unlinkSync(oldPath);
+            }
+        }
 
         return res.status(200).json({
             success: true,

@@ -230,17 +230,6 @@ export const packageUpdate = asyncHandel(async (req, res) => {
                 "SELECT * FROM package_images WHERE package_id=?",
                 [id]
             );
-            for (const img of oldImages) {
-                const oldPath = path.join(process.cwd(), img.image);
-
-                if (fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath)
-                }
-            }
-            await db.query(
-                "DELETE FROM package_images WHERE package_id=?",
-                [id]
-            );
             const uploadFolder = path.join(
                 process.cwd(),
                 "images",
@@ -252,40 +241,66 @@ export const packageUpdate = asyncHandel(async (req, res) => {
                     recursive: true
                 });
             }
-            for (const file of req.files) {
-                // const fileName = `${uuid()}.webp`;
-                //
-                // const savePath = path.join(
-                //     uploadFolder,
-                //     fileName
-                // );
-                //
-                // await sharp(file.buffer)
-                //     .resize({
-                //         width: 1920,
-                //         withoutEnlargement: true
-                //     })
-                //     .webp({
-                //         quality: 90
-                //     })
-                //     .toFile(savePath);
-                const imagePath = await saveCompressedImage(
-                    file,
-                    uploadFolder,
-                    "package"
+
+            const newImages = [];
+            let connection;
+            let transactionStarted = false;
+
+            try {
+                for (const file of req.files) {
+                    newImages.push(
+                        await saveCompressedImage(file, uploadFolder, "package")
+                    );
+                }
+
+                connection = await db.getConnection();
+                await connection.beginTransaction();
+                transactionStarted = true;
+
+                await connection.query(
+                    "DELETE FROM package_images WHERE package_id=?",
+                    [id]
                 );
 
-                await db.query(
-                    `
-                    INSERT INTO package_images
-                    (package_id,image)
-                    VALUES (?,?)
-                    `,
-                    [
-                        id,
-                        imagePath
-                    ]
-                );
+                for (const imagePath of newImages) {
+                    await connection.query(
+                        `
+                        INSERT INTO package_images
+                        (package_id,image)
+                        VALUES (?,?)
+                        `,
+                        [id, imagePath]
+                    );
+                }
+
+                await connection.commit();
+                transactionStarted = false;
+            } catch (error) {
+                if (transactionStarted) {
+                    await connection.rollback();
+                }
+
+                for (const imagePath of newImages) {
+                    const newPath = path.join(process.cwd(), imagePath);
+
+                    if (fs.existsSync(newPath)) {
+                        fs.unlinkSync(newPath);
+                    }
+                }
+
+                throw error;
+            } finally {
+                if (connection) {
+                    connection.release();
+                }
+            }
+
+            for (const img of oldImages) {
+                const oldPath = path.join(process.cwd(), img.image);
+
+                if (fs.existsSync(oldPath)) {
+                    fs.unlinkSync(oldPath);
+                }
             }
         }
         return res.status(200).json({
@@ -316,14 +331,36 @@ export const packageDelete = asyncHandel(async (req, res) => {
         }
 
         const [images] = await db.query("SELECT * FROM package_images WHERE package_id=?", [id]);
+
+        const connection = await db.getConnection();
+        let transactionStarted = false;
+        try {
+            await connection.beginTransaction();
+            transactionStarted = true;
+            await connection.query(
+                "DELETE FROM package_images WHERE package_id = ?",
+                [id]
+            );
+            await connection.query("DELETE FROM packages WHERE id = ?", [id]);
+            await connection.commit();
+            transactionStarted = false;
+        } catch (error) {
+            if (transactionStarted) {
+                await connection.rollback();
+            }
+            throw error;
+        } finally {
+            connection.release();
+        }
+
         for (const img of images) {
             const imagePath = path.join(process.cwd(), img.image);
 
             if (fs.existsSync(imagePath)) {
-                fs.unlinkSync(imagePath)
+                fs.unlinkSync(imagePath);
             }
         }
-        await db.query("DELETE FROM packages WHERE id = ?", [id]);
+
         res.status(200).json({
             success: true,
             message: "Package deleted successfully"

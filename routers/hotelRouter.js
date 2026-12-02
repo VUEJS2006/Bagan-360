@@ -8,7 +8,7 @@ import {
     hotelUpdate,
     hotelDelete,
     hotelShopDetails
-} from "../controllers/newhotelController.js";
+} from "../controllers/hotelController.js";
 
 import { upload } from "../middlewares/upload.js";
 
@@ -29,13 +29,16 @@ router.post(
     "/admin/hotel/create",
     authenticated,
     upload.fields([
-        { name: "image", maxCount: 1 }
+        { name: "image", maxCount: 1 },
+        { name: "hotel_image1", maxCount: 1 },
+        { name: "hotel_image2", maxCount: 1 },
+        { name: "hotel_image3", maxCount: 1 }
     ]),
     hotelCreate
 );
 
 router.get(
-    "/admin/new/hotel/list",
+    "/admin/hotel/list",
     authenticated,
     hotelList
 );
@@ -44,7 +47,10 @@ router.put(
     "/admin/hotel/update/:id",
     authenticated,
     upload.fields([
-        { name: "image", maxCount: 1 }
+        { name: "image", maxCount: 1 },
+        { name: "hotel_image1", maxCount: 1 },
+        { name: "hotel_image2", maxCount: 1 },
+        { name: "hotel_image3", maxCount: 1 }
     ]),
     hotelUpdate
 );

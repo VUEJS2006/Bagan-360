@@ -2,7 +2,7 @@ import express from "express"
 import "dotenv/config"
 import db from "./config/db.js"
 import cookieParser from "cookie-parser";
-import hotelRouter from "./routers/newHotelRouter.js"
+import hotelRouter from "./routers/hotelRouter.js"
 import authRouter from "./routers/authRouter.js"
 import pagodaRouter from "./routers/pagodaRouter.js"
 import destinationRouter from "./routers/destinationRouter.js"

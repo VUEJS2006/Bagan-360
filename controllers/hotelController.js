@@ -204,20 +204,38 @@ export const hotelCreate = asyncHandel(async (req, res) => {
             uploadFolder
         );
 
+        const hotel_image1 = await saveHotelImage(
+            req.files?.hotel_image1?.[0],
+            uploadFolder
+        );
+
+        const hotel_image2 = await saveHotelImage(
+            req.files?.hotel_image2?.[0],
+            uploadFolder
+        );
+
+        const hotel_image3 = await saveHotelImage(
+            req.files?.hotel_image3?.[0],
+            uploadFolder
+        );
+
         const [data] = await db.query(
             `
-            INSERT INTO new_hotels
+            INSERT INTO hotels
             (
                 shop_id,
                 name,
                 price,
                 description,
                 image,
+                hotel_image1,
+                hotel_image2,
+                hotel_image3,
                 location,
                 status,
                 is_active
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 shop_id,
@@ -225,6 +243,9 @@ export const hotelCreate = asyncHandel(async (req, res) => {
                 hotelPrice,
                 description,
                 image,
+                hotel_image1,
+                hotel_image2,
+                hotel_image3,
                 location,
                 status ?? "available",
                 active
@@ -291,9 +312,12 @@ export const hotelList = asyncHandel(async (req, res) => {
                     h.location,
                     h.description,
                     h.image,
+                    h.hotel_image1,
+                    h.hotel_image2,
+                    h.hotel_image3,
                     h.status,
                     h.is_active
-                FROM new_hotels h
+                FROM hotels h
                 LEFT JOIN shops s
                     ON h.shop_id = s.id
                 ORDER BY h.id ASC
@@ -334,9 +358,12 @@ export const hotelList = asyncHandel(async (req, res) => {
                     h.location,
                     h.description,
                     h.image,
+                    h.hotel_image1,
+                    h.hotel_image2,
+                    h.hotel_image3,
                     h.status,
                     h.is_active
-                FROM new_hotels h
+                FROM hotels h
                 LEFT JOIN shops s
                     ON h.shop_id = s.id
                 WHERE h.shop_id = ?
@@ -417,7 +444,7 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
         const [hotel] = await db.query(
             `
             SELECT *
-            FROM new_hotels
+            FROM hotels
             WHERE id = ?
             `,
             [id]
@@ -562,10 +589,38 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             "hotel"
         );
 
-        const imageFile = req.files?.image?.[0];
-        const image = imageFile
-            ? await saveHotelImage(imageFile, uploadFolder)
-            : currentHotel.image;
+        const imageFields = [
+            "image",
+            "hotel_image1",
+            "hotel_image2",
+            "hotel_image3"
+        ];
+
+        const updatedImages = {
+            image: currentHotel.image,
+            hotel_image1: currentHotel.hotel_image1,
+            hotel_image2: currentHotel.hotel_image2,
+            hotel_image3: currentHotel.hotel_image3
+        };
+
+        const oldImages = [];
+
+        for (const field of imageFields) {
+            const file = req.files?.[field]?.[0];
+
+            if (file) {
+                const newImage = await saveHotelImage(
+                    file,
+                    uploadFolder
+                );
+
+                if (updatedImages[field]) {
+                    oldImages.push(updatedImages[field]);
+                }
+
+                updatedImages[field] = newImage;
+            }
+        }
 
         // =========================
         // UPDATE HOTEL
@@ -573,13 +628,16 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
 
         const [data] = await db.query(
             `
-            UPDATE new_hotels
+            UPDATE hotels
             SET
                 name = ?,
                 price = ?,
                 description = ?,
                 location = ?,
                 image = ?,
+                hotel_image1 = ?,
+                hotel_image2 = ?,
+                hotel_image3 = ?,
                 status = ?,
                 is_active = ?
             WHERE id = ?
@@ -603,7 +661,10 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
                     ? String(location).trim()
                     : currentHotel.location,
 
-                image,
+                updatedImages.image,
+                updatedImages.hotel_image1,
+                updatedImages.hotel_image2,
+                updatedImages.hotel_image3,
 
                 status !== undefined
                     ? status
@@ -613,17 +674,6 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
                 id
             ]
         );
-
-        if (imageFile && currentHotel.image) {
-            const oldImagePath = path.join(
-                process.cwd(),
-                currentHotel.image
-            );
-
-            if (fs.existsSync(oldImagePath)) {
-                fs.unlinkSync(oldImagePath);
-            }
-        }
 
         // =========================
         // UPDATE FACILITIES
@@ -706,6 +756,21 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             }
         }
 
+        // =========================
+        // DELETE OLD IMAGES
+        // =========================
+
+        for (const oldImage of oldImages) {
+            const oldImagePath = path.join(
+                process.cwd(),
+                oldImage
+            );
+
+            if (fs.existsSync(oldImagePath)) {
+                fs.unlinkSync(oldImagePath);
+            }
+        }
+
         return res.status(200).json({
             success: true,
             message: "Hotel updated successfully.",
@@ -715,7 +780,7 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             is_active: Boolean(active),
             data: {
                 id: Number(id),
-                image,
+                ...updatedImages,
                 facilities_updated: Array.isArray(facilities),
                 affectedRows: data.affectedRows
             }
@@ -784,8 +849,11 @@ export const hotelDelete = asyncHandel(async (req, res) => {
             SELECT
                 id,
                 shop_id,
-                image
-            FROM new_hotels
+                image,
+                hotel_image1,
+                hotel_image2,
+                hotel_image3
+            FROM hotels
             WHERE id = ?
         `;
 
@@ -814,7 +882,7 @@ export const hotelDelete = asyncHandel(async (req, res) => {
 
         await db.query(
             `
-            DELETE FROM new_hotels
+            DELETE FROM hotels
             WHERE id = ?
             `,
             [id]
@@ -822,14 +890,23 @@ export const hotelDelete = asyncHandel(async (req, res) => {
 
         // DELETE HOTEL IMAGE FILES
 
-        if (currentHotel.image) {
-            const imagePath = path.join(
-                process.cwd(),
-                currentHotel.image
-            );
+        const images = [
+            currentHotel.image,
+            currentHotel.hotel_image1,
+            currentHotel.hotel_image2,
+            currentHotel.hotel_image3
+        ];
 
-            if (fs.existsSync(imagePath)) {
-                fs.unlinkSync(imagePath);
+        for (const image of images) {
+            if (image) {
+                const imagePath = path.join(
+                    process.cwd(),
+                    image
+                );
+
+                if (fs.existsSync(imagePath)) {
+                    fs.unlinkSync(imagePath);
+                }
             }
         }
 
@@ -1034,9 +1111,12 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
                 h.description,
                 h.status,
                 h.is_active,
-                h.image
+                h.image AS hotel_image,
+                h.hotel_image1,
+                h.hotel_image2,
+                h.hotel_image3
 
-            FROM new_hotels h
+            FROM hotels h
 
             WHERE h.shop_id = ?
             AND h.is_active = 1
@@ -1085,7 +1165,10 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
             is_active: Boolean(hotel.is_active),
             location: hotel.location,
             description: hotel.description,
-            image: hotel.image,
+            image: hotel.hotel_image,
+            hotel_image1: hotel.hotel_image1,
+            hotel_image2: hotel.hotel_image2,
+            hotel_image3: hotel.hotel_image3,
             facilities: hotel.facilities
         }));
 
@@ -1134,14 +1217,17 @@ export const hotelDetails = asyncHandel(async (req, res) => {
                 h.status,
                 h.is_active,
 
-                h.image,
+                h.image AS hotel_image,
+                h.hotel_image1,
+                h.hotel_image2,
+                h.hotel_image3,
 
                 s.shop_name,
                 s.shop_phone,
                 s.shop_address,
                 s.location AS shop_location
 
-            FROM new_hotels h
+            FROM hotels h
 
             INNER JOIN shops s
                 ON h.shop_id = s.id
@@ -1203,7 +1289,10 @@ export const hotelDetails = asyncHandel(async (req, res) => {
             is_active: Boolean(hotel.is_active),
             description: hotel.description,
 
-            image: hotel.image,
+            image: hotel.hotel_image,
+            hotel_image1: hotel.hotel_image1,
+            hotel_image2: hotel.hotel_image2,
+            hotel_image3: hotel.hotel_image3,
             facilities
         };
 
@@ -1230,8 +1319,7 @@ export const hotelSearch = asyncHandel(async (req, res) => {
     try {
 
         const { search = "" } = req.query;
-        const searchTerm = String(search).trim();
-        if (!searchTerm) {
+        if (!search.trim()) {
             return res.status(200).json({
                 success: true,
                 count: 0,
@@ -1239,34 +1327,31 @@ export const hotelSearch = asyncHandel(async (req, res) => {
             });
         }
 
-        const keyword = `%${searchTerm}%`;
+        const keyword = `%${search}%`;
 
         const [data] = await db.query(
             `
             SELECT
-                h.id,
-                h.shop_id,
-                h.name,
-                h.price,
-                h.description,
-                h.image,
-                h.location,
-                h.status,
-                h.is_active
-            FROM new_hotels h
-            WHERE h.is_active = 1
-            AND (
-                h.name LIKE ?
-                OR h.location LIKE ?
-                OR h.description LIKE ?
-                OR EXISTS (
-                    SELECT 1
-                    FROM hotel_facilities hf
-                    WHERE hf.hotel_id = h.id
-                    AND (hf.name LIKE ? OR hf.description LIKE ?)
-                )
-            )
-            ORDER BY h.id ASC
+            id,
+            name,
+            type,
+            price,
+            discount,
+            total_amount,
+            DATE_FORMAT(start_date, '%d-%m-%Y') as start_date,
+            DATE_FORMAT(end_date, '%d-%m-%Y') as end_date,
+            description,
+            facilities,
+            image,
+            location,
+            status,
+            is_active
+            FROM
+            hotels
+            WHERE
+            is_active = true
+            AND (name LIKE ? OR type LIKE ? OR location LIKE ? OR facilities LIKE ? OR description LIKE ?)
+            ORDER BY id ASC
             `,
             [
                 keyword,
@@ -1293,48 +1378,43 @@ export const hotelSearch = asyncHandel(async (req, res) => {
 
 export const hotelFilter = asyncHandel(async (req, res) => {
     try {
-        const {
-            location = "",
-            name = "",
-            type = "",
-            facilities = type
-        } = req.query;
+        const { location = "", name = "", type = "" } = req.query;
         let sql = `
             SELECT
-                h.id,
-                h.shop_id,
-                h.name,
-                h.price,
-                h.description,
-                h.image,
-                h.location,
-                h.status,
-                h.is_active
-            FROM new_hotels h
-            WHERE h.is_active = 1
+            id,
+            name,
+            type,
+            price,
+            discount,
+            total_amount,
+            DATE_FORMAT(start_date, '%d-%m-%Y') as start_date,
+            DATE_FORMAT(end_date, '%d-%m-%Y') as end_date,
+            description,
+            facilities,
+            image,
+            location,
+            status,
+            is_active
+            FROM
+            hotels
+            WHERE
+            is_active = true
             `;
         const values = [];
         if (location) {
-            sql += ` AND h.location LIKE ?`;
+            sql += ` AND location LIKE ?`;
             values.push(`%${location}%`)
         }
         if (name) {
-            sql += ` AND h.name LIKE ?`;
+            sql += ` AND name LIKE ?`;
             values.push(`%${name}%`)
         }
-        if (facilities) {
-            sql += `
-                AND EXISTS (
-                    SELECT 1
-                    FROM hotel_facilities hf
-                    WHERE hf.hotel_id = h.id
-                    AND (hf.name LIKE ? OR hf.description LIKE ?)
-                )
-            `;
-            values.push(`%${facilities}%`, `%${facilities}%`)
+        if (type) {
+            sql += ` AND type LIKE ?`;
+            values.push(`%${type}%`)
         }
         sql += `
-            ORDER BY h.id ASC
+         ORDER BY id ASC
         `;
         const [hotel] = await db.query(sql, values);
 

@@ -8,7 +8,7 @@ import {
     hotelUpdate,
     hotelDelete,
     hotelShopDetails
-} from "../controllers/hotelController.js";
+} from "../controllers/newhotelController.js";
 
 import { upload } from "../middlewares/upload.js";
 

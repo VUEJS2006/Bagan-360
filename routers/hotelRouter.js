@@ -21,19 +21,10 @@ import express from "express";
 
 const router = express.Router();
 
-// =========================
-// ADMIN
-// =========================
-
 router.post(
     "/admin/hotel/create",
     authenticated,
-    upload.fields([
-        { name: "image", maxCount: 1 },
-        { name: "hotel_image1", maxCount: 1 },
-        { name: "hotel_image2", maxCount: 1 },
-        { name: "hotel_image3", maxCount: 1 }
-    ]),
+    upload.single("image"),
     hotelCreate
 );
 
@@ -46,12 +37,7 @@ router.get(
 router.put(
     "/admin/hotel/update/:id",
     authenticated,
-    upload.fields([
-        { name: "image", maxCount: 1 },
-        { name: "hotel_image1", maxCount: 1 },
-        { name: "hotel_image2", maxCount: 1 },
-        { name: "hotel_image3", maxCount: 1 }
-    ]),
+    upload.single("image"),
     hotelUpdate
 );
 
@@ -74,10 +60,6 @@ router.get(
     isAdmin,
     hotelFilter
 );
-
-// =========================
-// MOBILE
-// =========================
 
 router.get(
     "/hotel/shop/list",

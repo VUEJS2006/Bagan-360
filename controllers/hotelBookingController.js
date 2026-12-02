@@ -89,13 +89,14 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
                 b.user_id,
                 b.shop_id,
                 b.hotel_id,
-
                 b.customer_name,
                 b.customer_phone,
+
                 DATE_FORMAT(
                     b.booking_date,
                     '%d-%m-%Y'
                 ) AS booking_date,
+
                 TIME_FORMAT(
                     b.booking_time,
                     '%h:%i %p'
@@ -108,9 +109,6 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
                 h.name AS hotel_name,
                 h.price,
                 h.image,
-                h.hotel_image1,
-                h.hotel_image2,
-                h.hotel_image3,
                 h.description AS hotel_description,
 
                 (
@@ -143,10 +141,6 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
 
         let params = [];
         let shop_id = null;
-
-        // =========================
-        // SHOP ROLE
-        // =========================
 
         if (req.user.role === "shop") {
             const [shops] = await db.query(
@@ -181,10 +175,6 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
         query += ` ORDER BY b.id DESC`;
 
         const [booking] = await db.query(query, params);
-
-        // =========================
-        // BOOKING STATUS COUNT
-        // =========================
 
         let countQuery = `
             SELECT
@@ -231,10 +221,6 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
             countQuery,
             countParams
         );
-
-        // =========================
-        // APPROVED TOTAL PRICE
-        // =========================
 
         let totalQuery = `
             SELECT
@@ -287,7 +273,6 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
         });
     }
 });
-
 
 
 export const hotel_bookingApproved = asyncHandel(async (req, res) => {
@@ -449,7 +434,6 @@ export const hotelMobileBooking = asyncHandel(async (req, res) => {
                 b.user_id,
                 b.shop_id,
                 b.hotel_id,
-
                 b.customer_name,
                 b.customer_phone,
 
@@ -470,9 +454,6 @@ export const hotelMobileBooking = asyncHandel(async (req, res) => {
                 h.name AS hotel_name,
                 h.price,
                 h.image,
-                h.hotel_image1,
-                h.hotel_image2,
-                h.hotel_image3,
                 h.description AS hotel_description,
 
                 (

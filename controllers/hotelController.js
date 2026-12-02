@@ -15,21 +15,9 @@ const saveHotelImage = async (file, uploadFolder) => {
         });
     }
 
-    // const fileName = `${uuid()}.webp`;
-    //
-    // await sharp(file.buffer)
-    //     .resize({
-    //         width: 1920,
-    //         withoutEnlargement: true
-    //     })
-    //     .webp({
-    //         quality: 90
-    //     })
-    //     .toFile(path.join(uploadFolder, fileName));
-    //
-    // return `images/hotel/${fileName}`;
     return saveCompressedImage(file, uploadFolder, "hotel");
 };
+
 
 export const hotelCreate = asyncHandel(async (req, res) => {
     try {
@@ -204,21 +192,6 @@ export const hotelCreate = asyncHandel(async (req, res) => {
             uploadFolder
         );
 
-        const hotel_image1 = await saveHotelImage(
-            req.files?.hotel_image1?.[0],
-            uploadFolder
-        );
-
-        const hotel_image2 = await saveHotelImage(
-            req.files?.hotel_image2?.[0],
-            uploadFolder
-        );
-
-        const hotel_image3 = await saveHotelImage(
-            req.files?.hotel_image3?.[0],
-            uploadFolder
-        );
-
         const [data] = await db.query(
             `
             INSERT INTO hotels
@@ -228,14 +201,11 @@ export const hotelCreate = asyncHandel(async (req, res) => {
                 price,
                 description,
                 image,
-                hotel_image1,
-                hotel_image2,
-                hotel_image3,
                 location,
                 status,
                 is_active
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 shop_id,
@@ -243,9 +213,6 @@ export const hotelCreate = asyncHandel(async (req, res) => {
                 hotelPrice,
                 description,
                 image,
-                hotel_image1,
-                hotel_image2,
-                hotel_image3,
                 location,
                 status ?? "available",
                 active
@@ -294,6 +261,7 @@ export const hotelCreate = asyncHandel(async (req, res) => {
 });
 
 
+
 export const hotelList = asyncHandel(async (req, res) => {
     try {
         let query = "";
@@ -312,9 +280,6 @@ export const hotelList = asyncHandel(async (req, res) => {
                     h.location,
                     h.description,
                     h.image,
-                    h.hotel_image1,
-                    h.hotel_image2,
-                    h.hotel_image3,
                     h.status,
                     h.is_active
                 FROM hotels h
@@ -358,9 +323,6 @@ export const hotelList = asyncHandel(async (req, res) => {
                     h.location,
                     h.description,
                     h.image,
-                    h.hotel_image1,
-                    h.hotel_image2,
-                    h.hotel_image3,
                     h.status,
                     h.is_active
                 FROM hotels h
@@ -491,10 +453,6 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             }
         }
 
-        // =========================
-        // FACILITIES VALIDATION
-        // =========================
-
         if (typeof facilities === "string") {
             try {
                 facilities = JSON.parse(facilities);
@@ -533,10 +491,6 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             }
         }
 
-        // =========================
-        // PRICE VALIDATION
-        // =========================
-
         let hotelPrice = currentHotel.price;
 
         if (price !== undefined && price !== null && price !== "") {
@@ -549,10 +503,6 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
                 });
             }
         }
-
-        // =========================
-        // IS ACTIVE
-        // =========================
 
         let active = currentHotel.is_active;
 
@@ -579,52 +529,29 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             }
         }
 
-        // =========================
-        // IMAGE UPDATE
-        // =========================
-
         const uploadFolder = path.join(
             process.cwd(),
             "images",
             "hotel"
         );
 
-        const imageFields = [
-            "image",
-            "hotel_image1",
-            "hotel_image2",
-            "hotel_image3"
-        ];
+        let updatedImage = currentHotel.image;
+        let oldImage = null;
 
-        const updatedImages = {
-            image: currentHotel.image,
-            hotel_image1: currentHotel.hotel_image1,
-            hotel_image2: currentHotel.hotel_image2,
-            hotel_image3: currentHotel.hotel_image3
-        };
+        const file = req.files?.image?.[0];
 
-        const oldImages = [];
+        if (file) {
+            const newImage = await saveHotelImage(
+                file,
+                uploadFolder
+            );
 
-        for (const field of imageFields) {
-            const file = req.files?.[field]?.[0];
-
-            if (file) {
-                const newImage = await saveHotelImage(
-                    file,
-                    uploadFolder
-                );
-
-                if (updatedImages[field]) {
-                    oldImages.push(updatedImages[field]);
-                }
-
-                updatedImages[field] = newImage;
+            if (updatedImage) {
+                oldImage = updatedImage;
             }
-        }
 
-        // =========================
-        // UPDATE HOTEL
-        // =========================
+            updatedImage = newImage;
+        }
 
         const [data] = await db.query(
             `
@@ -635,9 +562,6 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
                 description = ?,
                 location = ?,
                 image = ?,
-                hotel_image1 = ?,
-                hotel_image2 = ?,
-                hotel_image3 = ?,
                 status = ?,
                 is_active = ?
             WHERE id = ?
@@ -661,10 +585,7 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
                     ? String(location).trim()
                     : currentHotel.location,
 
-                updatedImages.image,
-                updatedImages.hotel_image1,
-                updatedImages.hotel_image2,
-                updatedImages.hotel_image3,
+                updatedImage,
 
                 status !== undefined
                     ? status
@@ -674,10 +595,6 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
                 id
             ]
         );
-
-        // =========================
-        // UPDATE FACILITIES
-        // =========================
 
         if (Array.isArray(facilities)) {
             const [oldFacilities] = await db.query(
@@ -756,11 +673,7 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             }
         }
 
-        // =========================
-        // DELETE OLD IMAGES
-        // =========================
-
-        for (const oldImage of oldImages) {
+        if (oldImage) {
             const oldImagePath = path.join(
                 process.cwd(),
                 oldImage
@@ -780,7 +693,7 @@ export const hotelUpdate = asyncHandel(async (req, res) => {
             is_active: Boolean(active),
             data: {
                 id: Number(id),
-                ...updatedImages,
+                image: updatedImage,
                 facilities_updated: Array.isArray(facilities),
                 affectedRows: data.affectedRows
             }
@@ -843,16 +756,11 @@ export const hotelDelete = asyncHandel(async (req, res) => {
             shop_id = shop[0].id;
         }
 
-        // HOTEL CHECK
-
         let hotelQuery = `
             SELECT
                 id,
                 shop_id,
-                image,
-                hotel_image1,
-                hotel_image2,
-                hotel_image3
+                image
             FROM hotels
             WHERE id = ?
         `;
@@ -878,8 +786,6 @@ export const hotelDelete = asyncHandel(async (req, res) => {
 
         const currentHotel = hotel[0];
 
-        // DELETE HOTEL
-
         await db.query(
             `
             DELETE FROM hotels
@@ -888,25 +794,14 @@ export const hotelDelete = asyncHandel(async (req, res) => {
             [id]
         );
 
-        // DELETE HOTEL IMAGE FILES
+        if (currentHotel.image) {
+            const imagePath = path.join(
+                process.cwd(),
+                currentHotel.image
+            );
 
-        const images = [
-            currentHotel.image,
-            currentHotel.hotel_image1,
-            currentHotel.hotel_image2,
-            currentHotel.hotel_image3
-        ];
-
-        for (const image of images) {
-            if (image) {
-                const imagePath = path.join(
-                    process.cwd(),
-                    image
-                );
-
-                if (fs.existsSync(imagePath)) {
-                    fs.unlinkSync(imagePath);
-                }
+            if (fs.existsSync(imagePath)) {
+                fs.unlinkSync(imagePath);
             }
         }
 
@@ -926,14 +821,12 @@ export const hotelDelete = asyncHandel(async (req, res) => {
 });
 
 
-
 export const hotelShopList = asyncHandel(async (req, res) => {
     try {
 
         let query = "";
         let params = [];
 
-        // ADMIN
         if (req.user.role === "admin") {
 
             query = `
@@ -955,7 +848,6 @@ export const hotelShopList = asyncHandel(async (req, res) => {
             `;
         }
 
-        // SHOP
         else if (req.user.role === "shop") {
 
             const [shop] = await db.query(
@@ -999,7 +891,6 @@ export const hotelShopList = asyncHandel(async (req, res) => {
             params = [shop[0].id];
         }
 
-        // USER
         else if (req.user.role === "user") {
 
             query = `
@@ -1023,7 +914,6 @@ export const hotelShopList = asyncHandel(async (req, res) => {
             `;
         }
 
-        // OTHER ROLE
         else {
 
             return res.status(403).json({
@@ -1057,7 +947,6 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
 
         const { id } = req.params;
 
-        // ID VALIDATION
         if (!id || !Number.isInteger(Number(id)) || Number(id) <= 0) {
             return res.status(400).json({
                 success: false,
@@ -1065,7 +954,6 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
             });
         }
 
-        // SHOP DETAILS
         const [shop] = await db.query(
             `
             SELECT
@@ -1078,12 +966,9 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
                 s.status,
                 s.is_active,
                 u.image AS user_image
-
             FROM shops s
-
             INNER JOIN users u
                 ON s.user_id = u.id
-
             WHERE s.id = ?
             AND s.type = 'hotel'
             AND s.status = 'approved'
@@ -1099,7 +984,6 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
             });
         }
 
-        // HOTEL DETAILS
         const [hotels] = await db.query(
             `
             SELECT
@@ -1111,22 +995,15 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
                 h.description,
                 h.status,
                 h.is_active,
-                h.image AS hotel_image,
-                h.hotel_image1,
-                h.hotel_image2,
-                h.hotel_image3
-
+                h.image AS hotel_image
             FROM hotels h
-
             WHERE h.shop_id = ?
             AND h.is_active = 1
-
             ORDER BY h.id ASC
             `,
             [id]
         );
 
-        // FACILITIES
         for (const hotel of hotels) {
 
             const [facilities] = await db.query(
@@ -1145,7 +1022,6 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
             hotel.facilities = facilities;
         }
 
-        // RESPONSE SHOP
         const shopData = {
             shop_id: shop[0].shop_id,
             shop_name: shop[0].shop_name,
@@ -1155,7 +1031,6 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
             image: shop[0].user_image
         };
 
-        // RESPONSE HOTELS
         const hotelData = hotels.map(hotel => ({
             id: hotel.id,
             shop_id: hotel.shop_id,
@@ -1166,9 +1041,6 @@ export const hotelShopDetails = asyncHandel(async (req, res) => {
             location: hotel.location,
             description: hotel.description,
             image: hotel.hotel_image,
-            hotel_image1: hotel.hotel_image1,
-            hotel_image2: hotel.hotel_image2,
-            hotel_image3: hotel.hotel_image3,
             facilities: hotel.facilities
         }));
 
@@ -1209,18 +1081,13 @@ export const hotelDetails = asyncHandel(async (req, res) => {
             SELECT
                 h.id,
                 h.shop_id,
-
                 h.name,
                 h.price,
                 h.location,
                 h.description,
                 h.status,
                 h.is_active,
-
                 h.image AS hotel_image,
-                h.hotel_image1,
-                h.hotel_image2,
-                h.hotel_image3,
 
                 s.shop_name,
                 s.shop_phone,
@@ -1249,10 +1116,6 @@ export const hotelDetails = asyncHandel(async (req, res) => {
 
         const hotel = data[0];
 
-        // =========================
-        // HOTEL FACILITIES
-        // =========================
-
         const [facilities] = await db.query(
             `
             SELECT
@@ -1266,7 +1129,6 @@ export const hotelDetails = asyncHandel(async (req, res) => {
             [hotel.id]
         );
 
-
         const shop = {
             shop_id: hotel.shop_id,
             shop_name: hotel.shop_name,
@@ -1274,10 +1136,6 @@ export const hotelDetails = asyncHandel(async (req, res) => {
             shop_address: hotel.shop_address,
             location: hotel.shop_location
         };
-
-        // =========================
-        // HOTEL DATA
-        // =========================
 
         const hotelData = {
             id: hotel.id,
@@ -1288,11 +1146,7 @@ export const hotelDetails = asyncHandel(async (req, res) => {
             location: hotel.location,
             is_active: Boolean(hotel.is_active),
             description: hotel.description,
-
             image: hotel.hotel_image,
-            hotel_image1: hotel.hotel_image1,
-            hotel_image2: hotel.hotel_image2,
-            hotel_image3: hotel.hotel_image3,
             facilities
         };
 
@@ -1314,6 +1168,7 @@ export const hotelDetails = asyncHandel(async (req, res) => {
         });
     }
 });
+
 
 export const hotelSearch = asyncHandel(async (req, res) => {
     try {

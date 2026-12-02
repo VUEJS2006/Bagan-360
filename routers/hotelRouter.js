@@ -35,7 +35,7 @@ router.post(
 );
 
 router.get(
-    "/admin/hotel/list",
+    "/admin/new/hotel/list",
     authenticated,
     hotelList
 );

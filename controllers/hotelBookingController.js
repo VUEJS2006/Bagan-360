@@ -469,7 +469,7 @@ export const hotelMobileBooking = asyncHandel(async (req, res) => {
                 b.id AS booking_id,
                 b.user_id,
                 b.shop_id,
-                b.hotel_id,ု
+                b.hotel_id,
 
                 b.customer_name,
                 b.customer_phone,

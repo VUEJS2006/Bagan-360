@@ -188,7 +188,7 @@ export const hotelCreate = asyncHandel(async (req, res) => {
         );
 
         const image = await saveHotelImage(
-            req.files?.image?.[0],
+            req.file?.image?.[0],
             uploadFolder
         );
 

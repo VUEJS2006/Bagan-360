@@ -24,7 +24,7 @@ export const hotelBookingCreate = asyncHandel(async (req, res) => {
                 message: "All fields are required!"
             });
         }
-        const [hotel] = await db.query("SELECT id, shop_id FROM new_hotels WHERE id = ?", [hotel_id]);
+        const [hotel] = await db.query("SELECT id, shop_id FROM hotels WHERE id = ?", [hotel_id]);
         if (hotel.length === 0) {
             return res.status(404).json({
                 success: false,
@@ -108,6 +108,9 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
                 h.name AS hotel_name,
                 h.price,
                 h.image,
+                h.hotel_image1,
+                h.hotel_image2,
+                h.hotel_image3,
                 h.description AS hotel_description,
 
                 (
@@ -131,7 +134,7 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
 
             FROM hotel_bookings b
 
-            JOIN new_hotels h
+            JOIN hotels h
                 ON b.hotel_id = h.id
 
             JOIN shops s
@@ -247,7 +250,7 @@ export const hotelBookingList = asyncHandel(async (req, res) => {
 
             FROM hotel_bookings b
 
-            JOIN new_hotels h
+            JOIN hotels h
                 ON b.hotel_id = h.id
         `;
 
@@ -339,19 +342,7 @@ export const hotel_bookingApproved = asyncHandel(async (req, res) => {
         }
 
 
-        let updateQuery = `
-            UPDATE hotel_bookings
-            SET status = 'approved'
-            WHERE id = ?
-        `;
-        const updateParams = [id];
-
-        if (req.user.role === "shop") {
-            updateQuery += " AND shop_id = ?";
-            updateParams.push(shop_id);
-        }
-
-        const [data] = await db.query(updateQuery, updateParams);
+        const [data] = await db.query("UPDATE hotel_bookings SET status ='approved'  WHERE id = ? AND shop_id = ?", [id, shop_id]);
 
         return res.status(200).json({
             success: true,
@@ -422,19 +413,7 @@ export const hotel_bookingCancelled = asyncHandel(async (req, res) => {
         }
 
 
-        let updateQuery = `
-            UPDATE hotel_bookings
-            SET status = 'cancelled'
-            WHERE id = ?
-        `;
-        const updateParams = [id];
-
-        if (req.user.role === "shop") {
-            updateQuery += " AND shop_id = ?";
-            updateParams.push(shop_id);
-        }
-
-        const [data] = await db.query(updateQuery, updateParams);
+        const [data] = await db.query("UPDATE hotel_bookings SET status ='cancelled'  WHERE id = ? AND shop_id = ?", [id, shop_id]);
 
         return res.status(200).json({
             success: true,
@@ -491,6 +470,9 @@ export const hotelMobileBooking = asyncHandel(async (req, res) => {
                 h.name AS hotel_name,
                 h.price,
                 h.image,
+                h.hotel_image1,
+                h.hotel_image2,
+                h.hotel_image3,
                 h.description AS hotel_description,
 
                 (
@@ -514,7 +496,7 @@ export const hotelMobileBooking = asyncHandel(async (req, res) => {
 
             FROM hotel_bookings b
 
-            JOIN new_hotels h
+            JOIN hotels h
                 ON b.hotel_id = h.id
 
             JOIN shops s

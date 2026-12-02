@@ -2,7 +2,6 @@ import express from "express"
 import "dotenv/config"
 import db from "./config/db.js"
 import cookieParser from "cookie-parser";
-import hotelRouter from "./routers/hotelRouter.js"
 import authRouter from "./routers/authRouter.js"
 import pagodaRouter from "./routers/pagodaRouter.js"
 import destinationRouter from "./routers/destinationRouter.js"
@@ -19,7 +18,6 @@ import e_bikeBookingRouter from "./routers/e_bikeBookingRouter.js"
 import destinationPriceRouter from "./routers/destination_priceRouter.js"
 import destinationBookingRouter from "./routers/destinationBookingRouter.js"
 import my_planRouter from "./routers/my_planRouter.js"
-import hotelBookingRouter from "./routers/hotelBookingRouter.js"
 import packageRouter from "./routers/packageRouter.js"
 import packageBookingRouter from "./routers/packageBookingRouter.js"
 import resMenuPriceRouter from "./routers/resMenuPriceRouter.js"
@@ -61,7 +59,6 @@ app.use(cors())
 app.use("/images", express.static(path.join(process.cwd(), "images")));
 // API
 app.use('/api', pagodaRouter)
-app.use('/api', hotelRouter);
 app.use('/api', destinationRouter);
 app.use('/api', restaurantRouter);
 app.use('/api', e_bikeTypeRouter);
@@ -77,7 +74,6 @@ app.use('/api', e_bikeBookingRouter);
 app.use('/api', destinationPriceRouter);
 app.use('/api', destinationBookingRouter);
 app.use('/api', my_planRouter);
-app.use('/api', hotelBookingRouter);
 app.use('/api', packageRouter);
 app.use('/api', packageBookingRouter);
 app.use('/api', resMenuPriceRouter);

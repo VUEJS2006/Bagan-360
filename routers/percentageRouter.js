@@ -1,6 +1,5 @@
 import { percentageCreate, percentageList } from "../controllers/percentageController.js";
-import { upload } from "../middlewares/upload.js";
-import { authenticated, isAdmin } from "../middlewares/authenticatedMiddleware.js";
+import { authenticated } from "../middlewares/authenticatedMiddleware.js";
 import express from "express";
 
 const router = express.Router()

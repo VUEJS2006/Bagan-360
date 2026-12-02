@@ -31,6 +31,8 @@ import otherRouter from "./routers/otherRouter.js"
 import paymentRouter from "./routers/paymentRouter.js"
 import premiumUserRouter from "./routers/premiumUserRouter.js"
 import { uploadErrorHandler } from "./middlewares/upload.js";
+import hotelRouter from "./routers/hotelRouter.js"
+import hotelBookingRouter from "./routers/hotelBookingRouter.js"
 
 
 import cors from "cors"
@@ -86,6 +88,10 @@ app.use('/api', airballonBookingRouter);
 app.use('/api', otherRouter);
 app.use('/api', paymentRouter);
 app.use('/api', premiumUserRouter);
+app.use('/api', hotelRouter);
+app.use('/api', hotelBookingRouter);
+
+
 
 app.use(uploadErrorHandler);
 

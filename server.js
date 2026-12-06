@@ -33,6 +33,8 @@ import premiumUserRouter from "./routers/premiumUserRouter.js"
 import { uploadErrorHandler } from "./middlewares/upload.js";
 import hotelRouter from "./routers/hotelRouter.js"
 import hotelBookingRouter from "./routers/hotelBookingRouter.js"
+import postRouter from "./routers/postRouter.js"
+
 
 
 import cors from "cors"
@@ -74,7 +76,7 @@ app.use('/api', thonebaneBookingRouter);
 app.use('/api', restaurantBookingRouter);
 app.use('/api', e_bikeBookingRouter);
 app.use('/api', destinationPriceRouter);
-app.use('/api', destinationBookingRouter);
+app.use('/api', destinationBookingRouter);k
 app.use('/api', my_planRouter);
 app.use('/api', packageRouter);
 app.use('/api', packageBookingRouter);
@@ -90,7 +92,7 @@ app.use('/api', paymentRouter);
 app.use('/api', premiumUserRouter);
 app.use('/api', hotelRouter);
 app.use('/api', hotelBookingRouter);
-
+app.use('/api', postRouter);
 
 
 app.use(uploadErrorHandler);

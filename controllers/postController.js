@@ -178,7 +178,6 @@ export const postDelete = asyncHandel(async (req, res) => {
         return res.status(200).json({
             message: "Delete Success",
             success: true,
-            data,
         })
 
 

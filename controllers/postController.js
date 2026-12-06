@@ -77,7 +77,7 @@ export const postList = asyncHandel(async (req, res) => {
 
         const [data] = await db.query(
             `
-            SELECT id,title,description,image,DATE_FORMAT(created_at,'%d-%m-%Y'AS created_at) FROM posts
+            SELECT id,title,description,image, DATE_FORMAT(created_at, '%d-%m-%Y') AS created_at FROM posts
             `
         )
         return res.status(200).json({
@@ -211,7 +211,7 @@ export const postMobile = asyncHandel(async (req, res) => {
         }
         const [data] = await db.query(
             `
-            SELECT id,title,description,image,DATE_FORMAT(created_at,'%d-%m-%Y'AS created_at) FROM posts
+            SELECT id,title,description,image, DATE_FORMAT(created_at, '%d-%m-%Y') AS created_at FROM posts
             `
         )
         return res.status(200).json({

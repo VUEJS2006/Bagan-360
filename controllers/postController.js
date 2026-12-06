@@ -196,13 +196,13 @@ export const postDelete = asyncHandel(async (req, res) => {
 export const postMobile = asyncHandel(async (req, res) => {
     try {
 
-        if (req.user.role == 'user') {
+        if (req.user.role !== 'user') {
             return res.status(400).json({
                 message: "User Not Found",
                 success: false
             })
         }
-        if (req.user.membership_type == 'premium') {
+        if (req.user.membership_type !== 'premium') {
             return res.status(400).json({
                 message: "User is not Premium Type",
                 success: false

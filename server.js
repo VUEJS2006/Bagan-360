@@ -76,7 +76,7 @@ app.use('/api', thonebaneBookingRouter);
 app.use('/api', restaurantBookingRouter);
 app.use('/api', e_bikeBookingRouter);
 app.use('/api', destinationPriceRouter);
-app.use('/api', destinationBookingRouter);k
+app.use('/api', destinationBookingRouter);
 app.use('/api', my_planRouter);
 app.use('/api', packageRouter);
 app.use('/api', packageBookingRouter);

@@ -352,7 +352,8 @@ export const login = asyncHandel(async (req, res) => {
             {
                 id: user.id,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                membership_type: user.membership_type || "normal"
             },
             process.env.JWT_SECRET,
             {

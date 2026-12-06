@@ -39,7 +39,7 @@ export const postCreate = asyncHandel(async (req, res) => {
             "post"
         );
         const imagePath = await saveImage(
-            req.file?.image?.[0],
+            req.file,
             uploadFolder
         );
 

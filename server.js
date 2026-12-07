@@ -34,7 +34,9 @@ import { uploadErrorHandler } from "./middlewares/upload.js";
 import hotelRouter from "./routers/hotelRouter.js"
 import hotelBookingRouter from "./routers/hotelBookingRouter.js"
 import postRouter from "./routers/postRouter.js"
-
+import carRouter from "./routers/carRouter.js"
+import ponyCartRouter from "./routers/pony_cartRouter.js"
+import localGuideRouter from "./routers/localGuideRouter.js"
 
 
 import cors from "cors"
@@ -93,6 +95,10 @@ app.use('/api', premiumUserRouter);
 app.use('/api', hotelRouter);
 app.use('/api', hotelBookingRouter);
 app.use('/api', postRouter);
+app.use('/api', carRouter);
+app.use('/api', ponyCartRouter);
+app.use('/api', localGuideRouter);
+
 
 
 app.use(uploadErrorHandler);

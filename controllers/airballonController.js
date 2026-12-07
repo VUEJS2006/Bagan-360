@@ -611,7 +611,7 @@ export const airballonUpdate = asyncHandel(async (req, res) => {
                 updatedImages.airballon_image3,
                 updatedStatus,
                 active,
-                id
+                idk
             ]
         );
 

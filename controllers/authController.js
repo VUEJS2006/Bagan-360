@@ -1509,6 +1509,7 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
         }
 
         const id = Number(req.params.id);
+
         if (!Number.isSafeInteger(id) || id <= 0) {
             return res.status(400).json({
                 success: false,
@@ -1517,8 +1518,10 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
         }
 
         connection = await db.getConnection();
+
         await connection.beginTransaction();
         transactionStarted = true;
+
         const [shops] = await connection.query(
             `
             SELECT id, user_id, shop_name
@@ -1528,6 +1531,7 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
             `,
             [id]
         );
+
         if (shops.length === 0) {
             await connection.rollback();
             transactionStarted = false;
@@ -1537,6 +1541,7 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
                 message: "Shop not found!"
             });
         }
+
         const shop = shops[0];
         const userId = shop.user_id;
 
@@ -1549,6 +1554,16 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
             throw new Error("Shop User not found!");
         }
 
+        await connection.query(
+            `
+            DELETE tp
+            FROM thonebane_prices tp
+            INNER JOIN thonebanes t ON tp.thonebane_id = t.id
+            WHERE t.shop_id = ?
+            `,
+            [id]
+        );
+
         const [deletedShop] = await connection.query(
             "DELETE FROM shops WHERE id = ?",
             [id]
@@ -1557,6 +1572,7 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
         if (deletedShop.affectedRows === 0) {
             throw new Error("Shop Delete Failed!");
         }
+
         const [deletedUser] = await connection.query(
             `
             DELETE FROM users
@@ -1568,6 +1584,7 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
         if (deletedUser.affectedRows === 0) {
             throw new Error("Shop User Delete Failed!");
         }
+
         await connection.commit();
         transactionStarted = false;
 
@@ -1589,10 +1606,7 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
             }
         });
 
-
-
     } catch (error) {
-
         if (connection && transactionStarted) {
             await connection.rollback();
         }
@@ -1609,4 +1623,4 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
             connection.release();
         }
     }
-})
+});

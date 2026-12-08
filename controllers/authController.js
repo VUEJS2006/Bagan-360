@@ -1510,12 +1510,7 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
                 message: "Access denied! Admin only."
             });
         }
-        if (!Number.isSafeInteger(id) || id <= 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Valid Shop ID is required!"
-            });
-        }
+
 
         await connection.beginTransaction();
         transactionStarted = true;

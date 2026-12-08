@@ -1501,9 +1501,6 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
     let transactionStarted = false;
 
     try {
-        connection = await db.getConnection();
-        const { shopId } = req.params.id;
-        const id = Number(shopId);
         if (req.user.role !== "admin") {
             return res.status(403).json({
                 success: false,
@@ -1511,7 +1508,15 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
             });
         }
 
+        const id = Number(req.params.id);
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid shop ID!"
+            });
+        }
 
+        connection = await db.getConnection();
         await connection.beginTransaction();
         transactionStarted = true;
         const [shops] = await connection.query(

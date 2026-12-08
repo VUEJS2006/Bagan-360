@@ -56,47 +56,47 @@ const app = express()
 
 
 // ServerSecure
-app.use("/api", (req, res) => {
-    res.set({
-        "Cache-Control": "no-store",
-        "X-Content-Type-Options": "nosniff"
-    });
+// app.use("/api", (req, res) => {
+//     res.set({
+//         "Cache-Control": "no-store",
+//         "X-Content-Type-Options": "nosniff"
+//     });
 
-    return res.status(404).json({
-        success: false,
-        status: 404,
-        message: "Resource not found!"
-    });
-})
+//     return res.status(404).json({
+//         success: false,
+//         status: 404,
+//         message: "Resource not found!"
+//     });
+// })
 
-app.use((err, req, res, next) => {
+// app.use((err, req, res, next) => {
 
-    console.error("API ERROR:", {
-        method: req.method,
-        url: req.originalUrl,
-        error: err.stack || err
-    });
+//     console.error("API ERROR:", {
+//         method: req.method,
+//         url: req.originalUrl,
+//         error: err.stack || err
+//     });
 
-    if (res.headersSent) {
-        return next(err);
-    }
+//     if (res.headersSent) {
+//         return next(err);
+//     }
 
-    const status = Number(err.statusCode || err.status || 500);
-    const safeStatus =
-        status >= 400 && status < 600 ? status : 500;
+//     const status = Number(err.statusCode || err.status || 500);
+//     const safeStatus =
+//         status >= 400 && status < 600 ? status : 500;
 
-    return res.status(safeStatus).json({
-        success: false,
-        status: safeStatus,
-        message: safeStatus === 401
-            ? "Unauthorized!"
-            : safeStatus === 403
-                ? "Access denied!"
-                : safeStatus === 404
-                    ? "Resource not found!"
-                    : "Something went wrong!"
-    });
-});
+//     return res.status(safeStatus).json({
+//         success: false,
+//         status: safeStatus,
+//         message: safeStatus === 401
+//             ? "Unauthorized!"
+//             : safeStatus === 403
+//                 ? "Access denied!"
+//                 : safeStatus === 404
+//                     ? "Resource not found!"
+//                     : "Something went wrong!"
+//     });
+// });
 
 
 const PORT = process.env.PORT || 8000;

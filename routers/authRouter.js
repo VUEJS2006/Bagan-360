@@ -34,9 +34,9 @@ router.delete('/user/delete/:id', authenticated, isAdmin, userDelete);
 
 
 // Admin
-router.get('/user/list', authenticated, userList);
+router.get('/user/list', authenticated, isAdmin,userList);
 router.put('/role/update/:id', authenticated, isAdmin, roleUpdate)
-router.delete('/shop/account-delete/:id', authenticated, shopAccountDelete)
+router.delete('/shop/account-delete/:id', authenticated,isAdmin, shopAccountDelete)
 
 
 export default router;

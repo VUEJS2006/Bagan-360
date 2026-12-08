@@ -1502,7 +1502,7 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
 
     try {
         connection = await db.getConnection();
-        const { shopId } = req.params;
+        const { shopId } = req.params.id;
         const id = Number(shopId);
         if (req.user.role !== "admin") {
             return res.status(403).json({

@@ -441,45 +441,53 @@ export const ponyCartDelete = asyncHandel(async (req, res) => {
     }
 })
 
+
 export const ponyCartDetails = asyncHandel(async (req, res) => {
     try {
         const { id } = req.params;
-        const [pont_carts] = await db.query("SELECT * FROM pony_carts WHERE id = ?", [id])
-        if (pont_carts.length === 0) {
+
+        const [data] = await db.query(
+            `
+            SELECT
+                p.id,
+                p.shop_id,
+                p.title,
+                p.price,
+                p.guest,
+                p.description,
+                p.location,
+                p.status,
+                p.is_active,
+                p.image,
+                DATE_FORMAT(
+                    p.created_at,
+                    '%d-%m-%Y'
+                ) AS created_at,
+                s.shop_name
+            FROM pony_carts p
+            LEFT JOIN shops s
+                ON p.shop_id = s.id
+            WHERE p.id = ?
+                AND s.type = 'pony_cart'
+                AND s.status = 'approved'
+                AND s.is_active = 1
+                AND p.is_active = 1
+            `,
+            [id]
+        );
+
+        if (data.length === 0) {
             return res.status(404).json({
                 success: false,
                 message: "Pony Cart not found!"
             });
         }
-        const [data] = await db.query(
-            `
-            SELECT 
-            p.id,
-            p.shop_id,
-            p.title,
-            p.price,
-            p.guest,
-            p.description,
-            p.location,
-            p.status,
-            p.is_active
-            p.image,
-            DATE_FORMAT(
-                        p.created_at,
-                        '%d-%m-%Y'
-            ) AS created_at
 
-            s.shop_name,
-            FROM pony_carts p
-            LEFT JOIN shops s
-            ON p.shop_id = s.id
-            WHERE p.id = ?
-            AND s.type = 'pony_cart'
-            AND s.status = 'approved'
-            AND s.is_active = 1
-            AND t.is_active = 1
-            `
-        )
+        return res.status(200).json({
+            success: true,
+            message: "Pony Cart Details Success!",
+            data: data[0]
+        });
 
     } catch (error) {
         console.log(error);
@@ -488,7 +496,8 @@ export const ponyCartDetails = asyncHandel(async (req, res) => {
             message: error.message
         });
     }
-})
+});
+
 
 
 export const ponyCartShopList = asyncHandel(async (req, res) => {

@@ -138,74 +138,75 @@ export const ponyCartCreate = asyncHandel(async (req, res) => {
 });
 
 
+
 export const ponyCartList = asyncHandel(async (req, res) => {
     try {
-
         let query = "";
         let params = [];
-        let shop_id = null
+        let shop_id = null;
 
         if (req.user.role === "admin") {
-            query =
-                `
-            SELECT 
-            p.id,
-            p.shop_id,
-            p.title,
-            p.price,
-            p.guest,
-            p.description,
-            p.location,
-            p.status,
-            p.is_active.,
-            p.image,
-            DATE_FORMAT(
+            query = `
+                SELECT 
+                    p.id,
+                    p.shop_id,
+                    p.title,
+                    p.price,
+                    p.guest,
+                    p.description,
+                    p.location,
+                    p.status,
+                    p.is_active,
+                    p.image,
+                    DATE_FORMAT(
                         p.created_at,
                         '%d-%m-%Y'
-            ) AS created_at,
-
-            s.shop_name,
-            FROM pony_carts p
-            LEFT JOIN shops s
-            ON p.shop_id = s.id
-            ORDER BY p.id ASC
-
-            `
+                    ) AS created_at,
+                    s.shop_name
+                FROM pony_carts p
+                LEFT JOIN shops s
+                    ON p.shop_id = s.id
+                ORDER BY p.id ASC
+            `;
         } else if (req.user.role === "shop") {
-            const [shops] = await db.query("SELECT * FROM shops WHERE user_id = ?", [req.user.id]);
+            const [shops] = await db.query(
+                "SELECT * FROM shops WHERE user_id = ?",
+                [req.user.id]
+            );
+
             if (shops.length === 0) {
                 return res.status(404).json({
                     success: false,
                     message: "Shop not found!"
                 });
             }
+
             shop_id = shops[0].id;
 
-            query =
-                `
-            SELECT 
-            p.id,
-            p.shop_id,
-            p.title,
-            p.price,
-            p.guest,
-            p.description,
-            p.location,
-            p.status,
-            p.is_active,
-            p.image,
-            DATE_FORMAT(
+            query = `
+                SELECT 
+                    p.id,
+                    p.shop_id,
+                    p.title,
+                    p.price,
+                    p.guest,
+                    p.description,
+                    p.location,
+                    p.status,
+                    p.is_active,
+                    p.image,
+                    DATE_FORMAT(
                         p.created_at,
                         '%d-%m-%Y'
-            ) AS created_at,
-
-            s.shop_name,
-            FROM pony_carts p
-            LEFT JOIN shops s
-            ON p.shop_id = s.id
-            WHERE p.shop_id = ?
-            ORDER BY p.id ASC
+                    ) AS created_at,
+                    s.shop_name
+                FROM pony_carts p
+                LEFT JOIN shops s
+                    ON p.shop_id = s.id
+                WHERE p.shop_id = ?
+                ORDER BY p.id ASC
             `;
+
             params.push(shop_id);
         } else {
             return res.status(403).json({
@@ -213,14 +214,15 @@ export const ponyCartList = asyncHandel(async (req, res) => {
                 message: "Access denied!"
             });
         }
+
         const [data] = await db.query(query, params);
-        return req.status(200).json({
+
+        return res.status(200).json({
+            success: true,
             message: "List Success",
             count: data.length,
-            data,
-            success: true
-        })
-
+            data
+        });
 
     } catch (error) {
         console.log(error);
@@ -229,7 +231,8 @@ export const ponyCartList = asyncHandel(async (req, res) => {
             message: error.message
         });
     }
-})
+});
+
 
 export const ponyCartUpdate = asyncHandel(async (req, res) => {
     try {

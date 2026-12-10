@@ -6,21 +6,22 @@ import path from "path";
 import { saveCompressedImage } from "../helper/imageUpload.js";
 
 
+
 export const ponyCartCreate = asyncHandel(async (req, res) => {
     try {
-
         const {
             shopId: bodyShopId,
             title,
             price,
             guest,
-            location,
+            location = "Old Bagan",
             description,
             status,
-            is_active
+            is_active = 1
         } = req.body;
 
         let shop_id;
+
         if (!["admin", "shop"].includes(req.user.role)) {
             return res.status(403).json({
                 success: false,
@@ -29,14 +30,19 @@ export const ponyCartCreate = asyncHandel(async (req, res) => {
         }
 
         if (req.user.role === "shop") {
-            const [shops] = await db.query("SELECT * FROM shops WHERE user_id = ?", [req.user.id]);
+            const [shops] = await db.query(
+                "SELECT * FROM shops WHERE user_id = ?",
+                [req.user.id]
+            );
+
             if (shops.length === 0) {
                 return res.status(404).json({
                     success: false,
                     message: "Shop not found!"
                 });
             }
-            shop_id = shops[0].id
+
+            shop_id = shops[0].id;
         }
 
         if (req.user.role === "admin") {
@@ -46,8 +52,10 @@ export const ponyCartCreate = asyncHandel(async (req, res) => {
                     message: "Shop is required!"
                 });
             }
+
             shop_id = bodyShopId;
         }
+
         const [shop] = await db.query(
             "SELECT * FROM shops WHERE id = ?",
             [shop_id]
@@ -59,39 +67,37 @@ export const ponyCartCreate = asyncHandel(async (req, res) => {
                 message: "Shop not found!"
             });
         }
-        if (!title || !price || !location || !status) {
+
+        if (!title || !price || !status) {
             return res.status(400).json({
                 success: false,
                 message: "All field are required!"
             });
         }
 
-        const uploadFolder = path.join(process.cwd(), "images", "pony_cart");
+        const uploadFolder = path.join(
+            process.cwd(),
+            "images",
+            "pony_cart"
+        );
+
         if (!fs.existsSync(uploadFolder)) {
-            fs.mkdirSync(uploadFolder, { recursive: true })
+            fs.mkdirSync(uploadFolder, { recursive: true });
         }
+
         let imagePath = null;
+
         if (req.file) {
             imagePath = await saveCompressedImage(
-                req.file, uploadFolder, "pony_cart"
-            )
+                req.file,
+                uploadFolder,
+                "pony_cart"
+            );
         }
 
         const [data] = await db.query(
             `
-            INSERT INTO pony_carts ( 
-            shop_id
-            title,
-            price,
-            guest,
-            location,
-            description,
-            status,
-            is_active
-            image
-        ) VALUES (?,?,?,?,?,?,?,?,?)
-            `,
-            [
+            INSERT INTO pony_carts (
                 shop_id,
                 title,
                 price,
@@ -100,9 +106,22 @@ export const ponyCartCreate = asyncHandel(async (req, res) => {
                 description,
                 status,
                 is_active,
+                image
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `,
+            [
+                shop_id,
+                title,
+                price,
+                guest || null,
+                location,
+                description || null,
+                status,
+                is_active,
                 imagePath
             ]
         );
+
         return res.status(201).json({
             success: true,
             message: "Create successfully.",
@@ -116,7 +135,8 @@ export const ponyCartCreate = asyncHandel(async (req, res) => {
             message: error.message
         });
     }
-})
+});
+
 
 export const ponyCartList = asyncHandel(async (req, res) => {
     try {

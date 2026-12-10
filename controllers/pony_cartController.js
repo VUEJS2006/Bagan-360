@@ -490,14 +490,13 @@ export const ponyCartDetails = asyncHandel(async (req, res) => {
     }
 })
 
+
 export const ponyCartShopList = asyncHandel(async (req, res) => {
     try {
-
         let query = "";
         let params = [];
 
         if (req.user.role === "admin") {
-
             query = `
                 SELECT
                     s.id,
@@ -511,20 +510,16 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
                     s.user_id,
                     u.image
                 FROM shops s
-                INNER JOIN users u ON s.user_id = u.id
+                LEFT JOIN users u ON s.user_id = u.id
                 WHERE s.type = 'pony_cart'
                 ORDER BY s.id ASC
             `;
         }
 
-        // SHOP
         else if (req.user.role === "shop") {
-
             const [shop] = await db.query(
                 `
-                SELECT
-                    id,
-                    type
+                SELECT id
                 FROM shops
                 WHERE user_id = ?
                 AND type = 'pony_cart'
@@ -552,7 +547,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
                     s.user_id,
                     u.image
                 FROM shops s
-                INNER JOIN users u ON s.user_id = u.id
+                LEFT JOIN users u ON s.user_id = u.id
                 WHERE s.id = ?
                 AND s.type = 'pony_cart'
                 ORDER BY s.id ASC
@@ -561,9 +556,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
             params = [shop[0].id];
         }
 
-        // USER
         else if (req.user.role === "user") {
-
             query = `
                 SELECT
                     s.id,
@@ -577,7 +570,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
                     s.user_id,
                     u.image
                 FROM shops s
-                INNER JOIN users u ON s.user_id = u.id
+                LEFT JOIN users u ON s.user_id = u.id
                 WHERE s.type = 'pony_cart'
                 AND s.status = 'approved'
                 AND s.is_active = 1
@@ -585,9 +578,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
             `;
         }
 
-        // OTHER ROLE
         else {
-
             return res.status(403).json({
                 success: false,
                 message: "Access denied!"
@@ -604,9 +595,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
         });
 
     } catch (error) {
-
         console.log(error);
-
         return res.status(500).json({
             success: false,
             message: error.message
@@ -614,68 +603,69 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
     }
 });
 
+
+
 export const ponyCartShopDetails = asyncHandel(async (req, res) => {
     try {
-
         const { id } = req.params;
+
         const [shop] = await db.query(
             `
             SELECT
-            s.id AS shop_id,
-            s.shop_name,
-            s.shop_phone,
-            s.shop_address,
-            s.location,
-            s.is_active,
-            s.type,
-            s.user_id,
-            u.image,
-            s.status
+                s.id AS shop_id,
+                s.shop_name,
+                s.shop_phone,
+                s.shop_address,
+                s.location,
+                s.is_active,
+                s.type,
+                s.user_id,
+                u.image,
+                s.status
             FROM shops s
-            INNER JOIN users u
-                ON s.user_id = u.id
+            LEFT JOIN users u ON s.user_id = u.id
             WHERE s.id = ?
                 AND s.type = 'pony_cart'
                 AND s.status = 'approved'
+                AND s.is_active = 1
             `,
-            [
-                id
-            ]
-        )
+            [id]
+        );
+
         if (shop.length === 0) {
             return res.status(404).json({
                 success: false,
                 message: "Pony Cart shop not found!"
             });
         }
+
         const [data] = await db.query(
             `
-            SELECT 
-            p.id,
-            p.shop_id,
-            p.title,
-            p.price,
-            p.guest,
-            p.description,
-            p.location,
-            p.status,
-            p.is_active,
-            p.image,
-            DATE_FORMAT(
-                        p.created_at,
-                        '%d-%m-%Y'
-            ) AS created_at,
-
-            s.shop_name,
+            SELECT
+                p.id,
+                p.shop_id,
+                p.title,
+                p.price,
+                p.guest,
+                p.description,
+                p.location,
+                p.status,
+                p.is_active,
+                p.image,
+                DATE_FORMAT(
+                    p.created_at,
+                    '%d-%m-%Y'
+                ) AS created_at,
+                s.shop_name
             FROM pony_carts p
-            LEFT JOIN shops s
-            ON p.shop_id = s.id
+            LEFT JOIN shops s ON p.shop_id = s.id
             WHERE p.shop_id = ?
                 AND p.is_active = 1
             ORDER BY p.id ASC
             `,
             [id]
         );
+
         return res.status(200).json({
             success: true,
             message: "Shop Detail Success!",
@@ -685,7 +675,6 @@ export const ponyCartShopDetails = asyncHandel(async (req, res) => {
             }
         });
 
-
     } catch (error) {
         console.log(error);
         return res.status(500).json({
@@ -693,4 +682,4 @@ export const ponyCartShopDetails = asyncHandel(async (req, res) => {
             message: error.message
         });
     }
-})
+});

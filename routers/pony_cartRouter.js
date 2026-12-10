@@ -5,8 +5,8 @@ import express from "express";
 import { isShop, checkShop } from "../middlewares/shopMiddleware.js";
 const router = express.Router()
 // Admin
-router.post('/admin/pony-cart/create', authenticated, isAdmin, upload.single("image"), ponyCartCreate);
-router.get('/admin/pony-cart/list', authenticated, isAdmin, ponyCartList);
+router.post('/admin/pony-cart/create', authenticated, upload.single("image"), ponyCartCreate);
+router.get('/admin/pony-cart/list', authenticated, ponyCartList);
 router.put('/admin/pony-cart/update/:id', authenticated, upload.single("image"), ponyCartUpdate);
 router.delete('/admin/pony-cart/delete/:id', authenticated, ponyCartDelete);
 

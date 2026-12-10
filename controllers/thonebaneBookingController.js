@@ -185,7 +185,6 @@ export const thonebaneBookingList = asyncHandel(async (req, res) => {
                 b.user_id,
                 b.shop_id,
                 b.thonebane_id,
-                b.price_id,
                 b.customer_name,
                 b.customer_phone,
 

@@ -234,11 +234,12 @@ export const ponyCartList = asyncHandel(async (req, res) => {
 });
 
 
+
 export const ponyCartUpdate = asyncHandel(async (req, res) => {
     try {
-
         const { id } = req.params;
-        const {
+
+        let {
             title,
             price,
             guest,
@@ -254,8 +255,10 @@ export const ponyCartUpdate = asyncHandel(async (req, res) => {
                 message: "Access denied!"
             });
         }
+
         let shop_id = null;
-        if (req.user.role == "shop") {
+
+        if (req.user.role === "shop") {
             const [shop] = await db.query(
                 "SELECT id FROM shops WHERE user_id = ?",
                 [req.user.id]
@@ -270,22 +273,26 @@ export const ponyCartUpdate = asyncHandel(async (req, res) => {
 
             shop_id = shop[0].id;
         }
-        let ponyQuery = `SELECT * FROM pony_carts WHERE id = ? `;
+
+        let ponyQuery = "SELECT * FROM pony_carts WHERE id = ?";
         let ponyParams = [id];
+
         if (req.user.role === "shop") {
             ponyQuery += " AND shop_id = ?";
-            ponyParams.push(shop_id)
+            ponyParams.push(shop_id);
         }
 
         const [pony_carts] = await db.query(ponyQuery, ponyParams);
+
         if (pony_carts.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: "Pony Cart  not found!"
+                message: "Pony Cart not found!"
             });
         }
 
         const oldData = pony_carts[0];
+
         title = title ?? oldData.title;
         price = price ?? oldData.price;
         guest = guest ?? oldData.guest;
@@ -294,23 +301,39 @@ export const ponyCartUpdate = asyncHandel(async (req, res) => {
         status = status ?? oldData.status;
         is_active = is_active ?? oldData.is_active;
 
-
         let updatedImage = oldData.image;
+
         if (req.file) {
-            const uploadFolder = path.join(process.cwd(), "images", "pony_cart")
+            const uploadFolder = path.join(
+                process.cwd(),
+                "images",
+                "pony_cart"
+            );
 
             if (!fs.existsSync(uploadFolder)) {
-                fs.mkdirSync(uploadFolder, { recursive: true })
+                fs.mkdirSync(uploadFolder, { recursive: true });
             }
 
             updatedImage = await saveCompressedImage(
-                req.file, uploadFolder, "pony_cart"
-            )
+                req.file,
+                uploadFolder,
+                "pony_cart"
+            );
         }
-        const [data] = await db.query(
 
+        const [data] = await db.query(
             `
-            UPDATE pony_carts SET title = ?,price = ?,guest = ?,location = ?,description = ?,status = ?,is_active = ? WHERE id = ?
+            UPDATE pony_carts
+            SET
+                title = ?,
+                price = ?,
+                guest = ?,
+                location = ?,
+                description = ?,
+                status = ?,
+                is_active = ?,
+                image = ?
+            WHERE id = ?
             `,
             [
                 title,
@@ -320,9 +343,11 @@ export const ponyCartUpdate = asyncHandel(async (req, res) => {
                 description,
                 status,
                 is_active,
+                updatedImage,
                 id
             ]
         );
+
         if (req.file && oldData.image) {
             const oldPath = path.join(process.cwd(), oldData.image);
 
@@ -330,11 +355,13 @@ export const ponyCartUpdate = asyncHandel(async (req, res) => {
                 fs.unlinkSync(oldPath);
             }
         }
+
         return res.status(200).json({
             success: true,
             message: "Updated Successfully!",
             data
         });
+
     } catch (error) {
         console.log(error);
         return res.status(500).json({
@@ -342,7 +369,8 @@ export const ponyCartUpdate = asyncHandel(async (req, res) => {
             message: error.message
         });
     }
-})
+});
+
 
 export const ponyCartDelete = asyncHandel(async (req, res) => {
     try {

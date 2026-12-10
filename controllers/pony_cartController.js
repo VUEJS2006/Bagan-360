@@ -512,7 +512,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
                     u.image
                 FROM shops s
                 INNER JOIN users u ON s.user_id = u.id
-                WHERE s.type = 'pont_cart'
+                WHERE s.type = 'pony_cart'
                 ORDER BY s.id ASC
             `;
         }
@@ -527,7 +527,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
                     type
                 FROM shops
                 WHERE user_id = ?
-                AND type = 'pont_cart'
+                AND type = 'pony_cart'
                 `,
                 [req.user.id]
             );
@@ -554,7 +554,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
                 FROM shops s
                 INNER JOIN users u ON s.user_id = u.id
                 WHERE s.id = ?
-                AND s.type = 'pont_cart'
+                AND s.type = 'pony_cart'
                 ORDER BY s.id ASC
             `;
 
@@ -578,7 +578,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
                     u.image
                 FROM shops s
                 INNER JOIN users u ON s.user_id = u.id
-                WHERE s.type = 'pont_cart'
+                WHERE s.type = 'pony_cart'
                 AND s.status = 'approved'
                 AND s.is_active = 1
                 ORDER BY s.id ASC

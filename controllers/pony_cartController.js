@@ -157,12 +157,12 @@ export const ponyCartList = asyncHandel(async (req, res) => {
             p.description,
             p.location,
             p.status,
-            p.is_active
+            p.is_active.,
             p.image,
             DATE_FORMAT(
                         p.created_at,
                         '%d-%m-%Y'
-            ) AS created_at
+            ) AS created_at,
 
             s.shop_name,
             FROM pony_carts p
@@ -192,12 +192,12 @@ export const ponyCartList = asyncHandel(async (req, res) => {
             p.description,
             p.location,
             p.status,
-            p.is_active
+            p.is_active,
             p.image,
             DATE_FORMAT(
                         p.created_at,
                         '%d-%m-%Y'
-            ) AS created_at
+            ) AS created_at,
 
             s.shop_name,
             FROM pony_carts p
@@ -628,12 +628,12 @@ export const ponyCartShopDetails = asyncHandel(async (req, res) => {
             p.description,
             p.location,
             p.status,
-            p.is_active
+            p.is_active,
             p.image,
             DATE_FORMAT(
                         p.created_at,
                         '%d-%m-%Y'
-            ) AS created_at
+            ) AS created_at,
 
             s.shop_name,
             FROM pony_carts p

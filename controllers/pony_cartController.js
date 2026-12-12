@@ -11,7 +11,7 @@ export const ponyCartCreate = asyncHandel(async (req, res) => {
     try {
         const {
             shopId: bodyShopId,
-            title,
+            name,
             price,
             guest,
             location = "Old Bagan",
@@ -68,7 +68,7 @@ export const ponyCartCreate = asyncHandel(async (req, res) => {
             });
         }
 
-        if (!title || !price || !status) {
+        if (!name || !price || !status) {
             return res.status(400).json({
                 success: false,
                 message: "All field are required!"
@@ -99,7 +99,7 @@ export const ponyCartCreate = asyncHandel(async (req, res) => {
             `
             INSERT INTO pony_carts (
                 shop_id,
-                title,
+                name,
                 price,
                 guest,
                 location,
@@ -111,7 +111,7 @@ export const ponyCartCreate = asyncHandel(async (req, res) => {
             `,
             [
                 shop_id,
-                title,
+                name,
                 price,
                 guest || null,
                 location,
@@ -150,7 +150,7 @@ export const ponyCartList = asyncHandel(async (req, res) => {
                 SELECT 
                     p.id,
                     p.shop_id,
-                    p.title,
+                    p.name,
                     p.price,
                     p.guest,
                     p.description,
@@ -187,7 +187,7 @@ export const ponyCartList = asyncHandel(async (req, res) => {
                 SELECT 
                     p.id,
                     p.shop_id,
-                    p.title,
+                    p.name,
                     p.price,
                     p.guest,
                     p.description,
@@ -240,7 +240,7 @@ export const ponyCartUpdate = asyncHandel(async (req, res) => {
         const { id } = req.params;
 
         let {
-            title,
+            name,
             price,
             guest,
             location,
@@ -293,7 +293,7 @@ export const ponyCartUpdate = asyncHandel(async (req, res) => {
 
         const oldData = pony_carts[0];
 
-        title = title ?? oldData.title;
+        name = name ?? oldData.name;
         price = price ?? oldData.price;
         guest = guest ?? oldData.guest;
         location = location ?? oldData.location;
@@ -325,7 +325,7 @@ export const ponyCartUpdate = asyncHandel(async (req, res) => {
             `
             UPDATE pony_carts
             SET
-                title = ?,
+                name = ?,
                 price = ?,
                 guest = ?,
                 location = ?,
@@ -336,7 +336,7 @@ export const ponyCartUpdate = asyncHandel(async (req, res) => {
             WHERE id = ?
             `,
             [
-                title,
+                name,
                 price,
                 guest,
                 location,
@@ -451,7 +451,7 @@ export const ponyCartDetails = asyncHandel(async (req, res) => {
             SELECT
                 p.id,
                 p.shop_id,
-                p.title,
+                p.name,
                 p.price,
                 p.guest,
                 p.description,
@@ -653,7 +653,7 @@ export const ponyCartShopDetails = asyncHandel(async (req, res) => {
             SELECT
                 p.id,
                 p.shop_id,
-                p.title,
+                p.name,
                 p.price,
                 p.guest,
                 p.description,

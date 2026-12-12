@@ -165,7 +165,7 @@ export const ponyCartBookingList = asyncHandel(async (req, res) => {
                 b.status,
                 b.note,
 
-                p.title AS pony_cart_name,
+                p.name AS pony_cart_name,
                 p.price,
                 p.location,
                 p.image,
@@ -430,7 +430,7 @@ export const ponCartMobileBooking = asyncHandel(async (req, res) => {
                 b.status,
                 b.note,
 
-                p.title AS pony_cart_name,
+                p.name AS pony_cart_name,
                 p.price,
                 p.location,
                 p.image,

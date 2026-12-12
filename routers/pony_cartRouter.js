@@ -8,7 +8,7 @@ const router = express.Router()
 router.post('/admin/pony-cart/create', authenticated, upload.single("image"), ponyCartCreate);
 router.get('/admin/pony-cart/list', authenticated, ponyCartList);
 router.put('/admin/pony-cart/update/:id', authenticated, upload.single("image"), ponyCartUpdate);
-router.delete('/admin/pony-cart/delete/:id', authenticated, ponyCartDelete);
+router.delete('/admin/pony_cart/delete/:id', authenticated, ponyCartDelete);
 
 // Mobile
 router.get('/v1/pony-cart/shop', authenticated, ponyCartShopList);

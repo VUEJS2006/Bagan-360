@@ -872,24 +872,23 @@ export const localGuideMobile = asyncHandel(async (req, res) => {
         const [data] = await db.query(
             `
               SELECT
-                l.id,
-                l.shop_id,
-                l.price_from,
-                l.price_to,
-                l.description,
-                l.name,
-                l.local_guide_image1,
-                l.local_guide_image2,
-                l.local_guide_image3,
-                l.status,
-                l.is_active,
-                l.location
+                id,
+                shop_id,
+                price_from,
+                price_to,
+                description,
+                name,
+                local_guide_image1,
+                local_guide_image2,
+                local_guide_image3,
+                status,
+                is_active,
+                location
 
-            FROM local_guides l
-
-            WHERE l.shop_id = ?
-            AND l.is_active = 1
-            ORDER BY l.id ASC
+            FROM local_guides 
+            WHERE shop_id = ?
+            AND is_active = 1
+            ORDER BY id ASC
 
             `
         )

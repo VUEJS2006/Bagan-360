@@ -886,8 +886,7 @@ export const localGuideMobile = asyncHandel(async (req, res) => {
                 location
 
             FROM local_guides 
-            WHERE shop_id = ?
-            AND is_active = 1
+            WHERE is_active = 1
             ORDER BY id ASC
 
             `

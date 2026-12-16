@@ -521,7 +521,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
                 FROM shops s
                 LEFT JOIN users u ON s.user_id = u.id
                 WHERE s.type = 'pony_cart'
-                ORDER BY s.id ASC
+               ORDER BY s.order_num ASC, s.id ASC
             `;
         }
 
@@ -559,7 +559,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
                 LEFT JOIN users u ON s.user_id = u.id
                 WHERE s.id = ?
                 AND s.type = 'pony_cart'
-                ORDER BY s.id ASC
+               ORDER BY s.order_num ASC, s.id ASC
             `;
 
             params = [shop[0].id];
@@ -583,7 +583,7 @@ export const ponyCartShopList = asyncHandel(async (req, res) => {
                 WHERE s.type = 'pony_cart'
                 AND s.status = 'approved'
                 AND s.is_active = 1
-                ORDER BY s.id ASC
+               ORDER BY s.order_num ASC, s.id ASC
             `;
         }
 

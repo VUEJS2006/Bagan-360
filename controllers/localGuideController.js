@@ -882,7 +882,7 @@ export const localGuideShopList = asyncHandel(async (req, res) => {
                 FROM shops s
                 INNER JOIN users u ON s.user_id = u.id
                 WHERE s.type = 'local_guide'
-                ORDER BY s.id ASC
+               ORDER BY s.order_num ASC, s.id ASC
             `;
         }
 
@@ -924,7 +924,7 @@ export const localGuideShopList = asyncHandel(async (req, res) => {
                 INNER JOIN users u ON s.user_id = u.id
                 WHERE s.id = ?
                 AND s.type = 'local_guide'
-                ORDER BY s.id ASC
+               ORDER BY s.order_num ASC, s.id ASC
             `;
 
             params = [shop[0].id];
@@ -950,7 +950,7 @@ export const localGuideShopList = asyncHandel(async (req, res) => {
                 WHERE s.type = 'local_guide'
                 AND s.status = 'approved'
                 AND s.is_active = 1
-                ORDER BY s.id ASC
+               ORDER BY s.order_num ASC, s.id ASC
             `;
         }
 

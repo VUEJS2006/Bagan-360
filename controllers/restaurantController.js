@@ -325,7 +325,7 @@ export const restaurantList = asyncHandel(async (req, res) => {
                 FROM shops s
                 JOIN users u ON s.user_id = u.id
                 WHERE s.type = 'restaurant'
-                ORDER BY s.id ASC
+                ORDER BY s.order_num ASC, s.id ASC
             `;
         }
 
@@ -367,7 +367,7 @@ export const restaurantList = asyncHandel(async (req, res) => {
                 JOIN users u ON s.user_id = u.id
                 WHERE s.id = ?
                 AND s.type = 'restaurant'
-                ORDER BY s.id ASC
+                ORDER BY s.order_num ASC, s.id ASC
             `;
 
             params = [shop[0].id];
@@ -392,7 +392,7 @@ export const restaurantList = asyncHandel(async (req, res) => {
                 JOIN users u ON s.user_id = u.id
                 WHERE s.type = 'restaurant'
                 AND s.status = 'approved'
-                ORDER BY s.id ASC
+                ORDER BY s.order_num ASC, s.id ASC
             `;
         }
 

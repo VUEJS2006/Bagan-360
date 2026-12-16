@@ -1012,7 +1012,7 @@ export const eBikeShopList = asyncHandel(async (req, res) => {
                 FROM shops s
                 INNER JOIN users u ON s.user_id = u.id
                 WHERE s.type = 'e_bike'
-                ORDER BY s.id ASC
+                ORDER BY s.order_num ASC, s.id ASC
             `;
         }
 
@@ -1054,7 +1054,7 @@ export const eBikeShopList = asyncHandel(async (req, res) => {
                 INNER JOIN users u ON s.user_id = u.id
                 WHERE s.id = ?
                 AND s.type = 'e_bike'
-                ORDER BY s.id ASC
+                ORDER BY s.order_num ASC, s.id ASC
             `;
 
             params = [shop[0].id];
@@ -1080,7 +1080,7 @@ export const eBikeShopList = asyncHandel(async (req, res) => {
                 WHERE s.type = 'e_bike'
                 AND s.status = 'approved'
                 AND s.is_active = 1
-                ORDER BY s.id ASC
+                ORDER BY s.order_num ASC, s.id ASC
             `;
         }
 

@@ -821,14 +821,14 @@ export const hotelDelete = asyncHandel(async (req, res) => {
 });
 
 
+
+
 export const hotelShopList = asyncHandel(async (req, res) => {
     try {
-
         let query = "";
         let params = [];
 
         if (req.user.role === "admin") {
-
             query = `
                 SELECT
                     s.id,
@@ -845,12 +845,14 @@ export const hotelShopList = asyncHandel(async (req, res) => {
                 FROM shops s
                 INNER JOIN users u ON s.user_id = u.id
                 WHERE s.type = 'hotel'
-                ORDER BY s.order_num ASC, s.id ASC
+                ORDER BY
+                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+                    s.order_num ASC,
+                    s.id ASC
             `;
         }
 
         else if (req.user.role === "shop") {
-
             const [shop] = await db.query(
                 `
                 SELECT
@@ -887,14 +889,16 @@ export const hotelShopList = asyncHandel(async (req, res) => {
                 INNER JOIN users u ON s.user_id = u.id
                 WHERE s.id = ?
                 AND s.type = 'hotel'
-                ORDER BY s.order_num ASC, s.id ASC
+                ORDER BY
+                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+                    s.order_num ASC,
+                    s.id ASC
             `;
 
             params = [shop[0].id];
         }
 
         else if (req.user.role === "user") {
-
             query = `
                 SELECT
                     s.id,
@@ -913,12 +917,14 @@ export const hotelShopList = asyncHandel(async (req, res) => {
                 WHERE s.type = 'hotel'
                 AND s.status = 'approved'
                 AND s.is_active = 1
-                ORDER BY s.order_num ASC, s.id ASC
+                ORDER BY
+                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+                    s.order_num ASC,
+                    s.id ASC
             `;
         }
 
         else {
-
             return res.status(403).json({
                 success: false,
                 message: "Access denied!"
@@ -935,7 +941,6 @@ export const hotelShopList = asyncHandel(async (req, res) => {
         });
 
     } catch (error) {
-
         console.log(error);
 
         return res.status(500).json({
@@ -944,6 +949,8 @@ export const hotelShopList = asyncHandel(async (req, res) => {
         });
     }
 });
+
+
 
 export const hotelShopDetails = asyncHandel(async (req, res) => {
     try {

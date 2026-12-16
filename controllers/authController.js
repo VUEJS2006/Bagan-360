@@ -1624,3 +1624,56 @@ export const shopAccountDelete = asyncHandel(async (req, res) => {
         }
     }
 });
+
+export const shopOrderUpdate = asyncHandel(async (req, res) => {
+    try {
+
+        const { id } = req.params;
+        const { order_num } = req.body;
+
+        if (!id) {
+            return res.status(400).json({
+                message: "Id Required",
+                message: false
+            })
+        }
+        const [shops] = await db.query(
+            `
+            SELECT id, type
+            FROM shops
+            WHERE id = ?
+            `,
+            [id]
+        );
+        if (shops.length === 0) {
+            return res.status(404).json({
+                message: "User not found",
+                message: false
+            })
+        }
+        const shop = shops[0];
+
+        const [data] = await db.query(
+            `
+            UPDATE shops
+            SET order_num = ?
+            WHERE id = ?
+            AND type = ?
+            `,
+            [Number(order_num), id, shop.type]
+        );
+        return res.status(200).json({
+            message: "Ordering Success",
+            success: true,
+            data
+        })
+
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            message: error.message,
+            success: false
+        });
+    }
+})

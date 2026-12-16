@@ -18,7 +18,7 @@ router.post(
     authenticated,
     upload.fields([
         { name: "local_guide_image1", maxCount: 1 },
-        { name: "local_guide_image2", maxCount: 1 },
+        { name: "local_guide_image1", maxCount: 1 },
         { name: "local_guide_image3", maxCount: 1 }
     ]),
     localGuideCreate
@@ -47,11 +47,7 @@ router.delete(
     localGuideDelete
 );
 
-router.get(
-    "/local-guide/shop/list",
-    authenticated,
-    localGuideShopList
-);
+
 
 router.get(
     "/v1/local-guide/shop",

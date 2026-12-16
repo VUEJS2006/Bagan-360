@@ -1,4 +1,4 @@
-import { shopAccountDelete, shopChangePassword, shopActivate, userDelete, shopProfile, shopList, AccountDelete, register, verifyOTP, login, userList, roleUpdate, logout, userProfile, userProfileEdit, userChangePassword, shopRegister, shopVerifyOTP, shopApproved, shopCancel, shopProfileUpdate } from "../controllers/authController.js";
+import { shopOrderUpdate, shopAccountDelete, shopChangePassword, shopActivate, userDelete, shopProfile, shopList, AccountDelete, register, verifyOTP, login, userList, roleUpdate, logout, userProfile, userProfileEdit, userChangePassword, shopRegister, shopVerifyOTP, shopApproved, shopCancel, shopProfileUpdate } from "../controllers/authController.js";
 import { validateRegister } from "../middlewares/authMiddleware.js";
 import { authenticated, isAdmin } from "../middlewares/authenticatedMiddleware.js";
 import express from "express";
@@ -30,13 +30,13 @@ router.put('/shop/change/password', authenticated, shopChangePassword)
 router.post('/login', validateRegister, login)
 router.post('/logout', logout)
 router.delete('/user/delete/:id', authenticated, isAdmin, userDelete);
-
+router.put('/shop/order-number/update/:id', authenticated, isAdmin, shopOrderUpdate)
 
 
 // Admin
-router.get('/user/list', authenticated, isAdmin,userList);
+router.get('/user/list', authenticated, isAdmin, userList);
 router.put('/role/update/:id', authenticated, isAdmin, roleUpdate)
-router.delete('/shop/account-delete/:id', authenticated,isAdmin, shopAccountDelete)
+router.delete('/shop/account-delete/:id', authenticated, isAdmin, shopAccountDelete)
 
 
 export default router;

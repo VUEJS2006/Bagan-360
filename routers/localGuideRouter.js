@@ -4,8 +4,9 @@ import {
     localGuideDelete,
     localGuideUpdate,
     localGuideDetails,
-    localGuideShopList,
-    localGuideShopDetails
+    localGuideMobile
+    // localGuideShopList,
+    // localGuideShopDetails
 } from "../controllers/localGuideController.js";
 import { upload } from "../middlewares/upload.js";
 import { authenticated } from "../middlewares/authenticatedMiddleware.js";
@@ -49,22 +50,28 @@ router.delete(
 
 
 
-router.get(
-    "/v1/local-guide/shop",
-    authenticated,
-    localGuideShopList
-);
+// router.get(
+//     "/v1/local-guide/shop",
+//     authenticated,
+//     localGuideShopList
+// );
 
-router.get(
-    "/local-guide/shop/details/:id",
-    authenticated,
-    localGuideShopDetails
-);
+// router.get(
+//     "/local-guide/shop/details/:id",
+//     authenticated,
+//     localGuideShopDetails
+// );
 
 router.get(
     "/mobile/local-guide/details/:id",
     authenticated,
     localGuideDetails
+);
+
+router.get(
+    "/v1/mobile/local-guide/list",
+    authenticated,
+    localGuideMobile
 );
 
 export default router;

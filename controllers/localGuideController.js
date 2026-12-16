@@ -559,124 +559,124 @@ export const localGuideUpdate = asyncHandel(async (req, res) => {
     }
 });
 
-export const localGuideShopDetails = asyncHandel(async (req, res) => {
-    try {
+// export const localGuideShopDetails = asyncHandel(async (req, res) => {
+//     try {
 
-        const { id } = req.params;
+//         const { id } = req.params;
 
-        // ID VALIDATION
-        if (!id || !Number.isInteger(Number(id)) || Number(id) <= 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid Local Guide Shop ID!"
-            });
-        }
+//         // ID VALIDATION
+//         if (!id || !Number.isInteger(Number(id)) || Number(id) <= 0) {
+//             return res.status(400).json({
+//                 success: false,
+//                 message: "Invalid Local Guide Shop ID!"
+//             });
+//         }
 
-        // SHOP DETAILS
-        const [shop] = await db.query(
-            `
-            SELECT
-                s.id AS shop_id,
-                s.shop_name,
-                s.shop_phone,
-                s.shop_address,
-                s.location AS shop_location,
-                s.user_id,
-                s.status,
-                s.is_active,
-                u.image AS user_image
+//         // SHOP DETAILS
+//         const [shop] = await db.query(
+//             `
+//             SELECT
+//                 s.id AS shop_id,
+//                 s.shop_name,
+//                 s.shop_phone,
+//                 s.shop_address,
+//                 s.location AS shop_location,
+//                 s.user_id,
+//                 s.status,
+//                 s.is_active,
+//                 u.image AS user_image
 
-            FROM shops s
+//             FROM shops s
 
-            INNER JOIN users u
-                ON s.user_id = u.id
+//             INNER JOIN users u
+//                 ON s.user_id = u.id
 
-            WHERE s.id = ?
-            AND s.type = 'local_guide'
-            AND s.status = 'approved'
-            AND s.is_active = 1
-            `,
-            [Number(id)]
-        );
+//             WHERE s.id = ?
+//             AND s.type = 'local_guide'
+//             AND s.status = 'approved'
+//             AND s.is_active = 1
+//             `,
+//             [Number(id)]
+//         );
 
-        if (shop.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "Local Guide shop not found!"
-            });
-        }
+//         if (shop.length === 0) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: "Local Guide shop not found!"
+//             });
+//         }
 
-        const [localGuides] = await db.query(
-            `
-            SELECT
-                l.id,
-                l.shop_id,
-                l.price_from,
-                l.price_to,
-                l.description,
-                l.name,
-                l.local_guide_image1,
-                l.local_guide_image2,
-                l.local_guide_image3,
-                l.status,
-                l.is_active,
-                l.location
+//         const [localGuides] = await db.query(
+//             `
+//             SELECT
+//                 l.id,
+//                 l.shop_id,
+//                 l.price_from,
+//                 l.price_to,
+//                 l.description,
+//                 l.name,
+//                 l.local_guide_image1,
+//                 l.local_guide_image2,
+//                 l.local_guide_image3,
+//                 l.status,
+//                 l.is_active,
+//                 l.location
 
-            FROM local_guides l
+//             FROM local_guides l
 
-            WHERE l.shop_id = ?
-            AND l.is_active = 1
+//             WHERE l.shop_id = ?
+//             AND l.is_active = 1
 
-            ORDER BY l.id ASC
-            `,
-            [Number(id)]
-        );
+//             ORDER BY l.id ASC
+//             `,
+//             [Number(id)]
+//         );
 
-        const localGuideData = localGuides.map(item => ({
-            id: item.id,
-            shop_id: item.shop_id,
-            name: item.name,
-            price_from: item.price_from,
-            price_to: item.price_to,
-            description: item.description,
-            local_guide_image1: item.local_guide_image1,
-            local_guide_image2: item.local_guide_image2,
-            local_guide_image3: item.local_guide_image3,
-            status: item.status,
-            is_active: Boolean(item.is_active),
-            location: item.location
-        }));
+//         const localGuideData = localGuides.map(item => ({
+//             id: item.id,
+//             shop_id: item.shop_id,
+//             name: item.name,
+//             price_from: item.price_from,
+//             price_to: item.price_to,
+//             description: item.description,
+//             local_guide_image1: item.local_guide_image1,
+//             local_guide_image2: item.local_guide_image2,
+//             local_guide_image3: item.local_guide_image3,
+//             status: item.status,
+//             is_active: Boolean(item.is_active),
+//             location: item.location
+//         }));
 
-        return res.status(200).json({
-            success: true,
-            message: "Local Guide Shop Details Success",
-            count: localGuideData.length,
-            data: {
-                shop: {
-                    shop_id: shop[0].shop_id,
-                    shop_name: shop[0].shop_name,
-                    shop_phone: shop[0].shop_phone,
-                    shop_address: shop[0].shop_address,
-                    shop_location: shop[0].shop_location,
-                    user_id: shop[0].user_id,
-                    user_image: shop[0].user_image,
-                    status: shop[0].status,
-                    is_active: Boolean(shop[0].is_active)
-                },
-                local_guides: localGuideData
-            }
-        });
+//         return res.status(200).json({
+//             success: true,
+//             message: "Local Guide Shop Details Success",
+//             count: localGuideData.length,
+//             data: {
+//                 shop: {
+//                     shop_id: shop[0].shop_id,
+//                     shop_name: shop[0].shop_name,
+//                     shop_phone: shop[0].shop_phone,
+//                     shop_address: shop[0].shop_address,
+//                     shop_location: shop[0].shop_location,
+//                     user_id: shop[0].user_id,
+//                     user_image: shop[0].user_image,
+//                     status: shop[0].status,
+//                     is_active: Boolean(shop[0].is_active)
+//                 },
+//                 local_guides: localGuideData
+//             }
+//         });
 
-    } catch (error) {
+//     } catch (error) {
 
-        console.log(error);
+//         console.log(error);
 
-        return res.status(500).json({
-            success: false,
-            message: error.message
-        });
-    }
-});
+//         return res.status(500).json({
+//             success: false,
+//             message: error.message
+//         });
+//     }
+// });
 
 
 export const localGuideDetails = asyncHandel(async (req, res) => {
@@ -859,129 +859,178 @@ export const localGuideDelete = asyncHandel(async (req, res) => {
     }
 });
 
-
-export const localGuideShopList = asyncHandel(async (req, res) => {
+export const localGuideMobile = asyncHandel(async (req, res) => {
     try {
-        let query = "";
-        let params = [];
 
-        if (req.user.role === "admin") {
-            query = `
-                SELECT
-                    s.id,
-                    s.shop_name,
-                    s.shop_address,
-                    s.location,
-                    s.shop_phone,
-                    s.status,
-                    s.is_active,
-                    s.type,
-                    s.user_id,
-                    s.order_num,
-                    u.image
-                FROM shops s
-                INNER JOIN users u ON s.user_id = u.id
-                WHERE s.type = 'local_guide'
-                ORDER BY
-                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
-                    s.order_num ASC,
-                    s.id ASC
-            `;
+        if (req.user.role !== "user") {
+            return req.status(400).json({
+                message: "Access Daniel",
+                success: false
+            })
         }
 
-        else if (req.user.role === "shop") {
-            const [shop] = await db.query(
-                `
-                SELECT id, type
-                FROM shops
-                WHERE user_id = ?
-                AND type = 'local_guide'
-                `,
-                [req.user.id]
-            );
+        const [data] = await db.query(
+            `
+              SELECT
+                l.id,
+                l.shop_id,
+                l.price_from,
+                l.price_to,
+                l.description,
+                l.name,
+                l.local_guide_image1,
+                l.local_guide_image2,
+                l.local_guide_image3,
+                l.status,
+                l.is_active,
+                l.location
 
-            if (shop.length === 0) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Local Guide shop not found!"
-                });
-            }
+            FROM local_guides l
 
-            query = `
-                SELECT
-                    s.id,
-                    s.shop_name,
-                    s.shop_address,
-                    s.location,
-                    s.shop_phone,
-                    s.status,
-                    s.is_active,
-                    s.type,
-                    s.user_id,
-                    s.order_num,
-                    u.image
-                FROM shops s
-                INNER JOIN users u ON s.user_id = u.id
-                WHERE s.id = ?
-                AND s.type = 'local_guide'
-                ORDER BY
-                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
-                    s.order_num ASC,
-                    s.id ASC
-            `;
+            WHERE l.shop_id = ?
+            AND l.is_active = 1
+            ORDER BY l.id ASC
 
-            params = [shop[0].id];
-        }
-
-        else if (req.user.role === "user") {
-            query = `
-                SELECT
-                    s.id,
-                    s.shop_name,
-                    s.shop_address,
-                    s.shop_phone,
-                    s.location,
-                    s.status,
-                    s.is_active,
-                    s.type,
-                    s.order_num,
-                    s.user_id,
-                    u.image
-                FROM shops s
-                INNER JOIN users u ON s.user_id = u.id
-                WHERE s.type = 'local_guide'
-                AND s.status = 'approved'
-                AND s.is_active = 1
-                ORDER BY
-                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
-                    s.order_num ASC,
-                    s.id ASC
-            `;
-        }
-
-        else {
-            return res.status(403).json({
-                success: false,
-                message: "Access denied!"
-            });
-        }
-
-        const [data] = await db.query(query, params);
-
+            `
+        )
         return res.status(200).json({
+            message: "Mobile Data List Success",
             success: true,
-            message: "Local Guide Shop List Success!",
-            count: data.length,
-            data
-        });
+            data,
+            count: data.length
+        })
 
     } catch (error) {
         console.log(error);
-
         return res.status(500).json({
             success: false,
             message: error.message
         });
     }
-});
+})
+
+// export const localGuideShopList = asyncHandel(async (req, res) => {
+//     try {
+//         let query = "";
+//         let params = [];
+
+//         if (req.user.role === "admin") {
+//             query = `
+//                 SELECT
+//                     s.id,
+//                     s.shop_name,
+//                     s.shop_address,
+//                     s.location,
+//                     s.shop_phone,
+//                     s.status,
+//                     s.is_active,
+//                     s.type,
+//                     s.user_id,
+//                     s.order_num,
+//                     u.image
+//                 FROM shops s
+//                 INNER JOIN users u ON s.user_id = u.id
+//                 WHERE s.type = 'local_guide'
+//                 ORDER BY
+//                     CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+//                     s.order_num ASC,
+//                     s.id ASC
+//             `;
+//         }
+
+//         else if (req.user.role === "shop") {
+//             const [shop] = await db.query(
+//                 `
+//                 SELECT id, type
+//                 FROM shops
+//                 WHERE user_id = ?
+//                 AND type = 'local_guide'
+//                 `,
+//                 [req.user.id]
+//             );
+
+//             if (shop.length === 0) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     message: "Local Guide shop not found!"
+//                 });
+//             }
+
+//             query = `
+//                 SELECT
+//                     s.id,
+//                     s.shop_name,
+//                     s.shop_address,
+//                     s.location,
+//                     s.shop_phone,
+//                     s.status,
+//                     s.is_active,
+//                     s.type,
+//                     s.user_id,
+//                     s.order_num,
+//                     u.image
+//                 FROM shops s
+//                 INNER JOIN users u ON s.user_id = u.id
+//                 WHERE s.id = ?
+//                 AND s.type = 'local_guide'
+//                 ORDER BY
+//                     CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+//                     s.order_num ASC,
+//                     s.id ASC
+//             `;
+
+//             params = [shop[0].id];
+//         }
+
+//         else if (req.user.role === "user") {
+//             query = `
+//                 SELECT
+//                     s.id,
+//                     s.shop_name,
+//                     s.shop_address,
+//                     s.shop_phone,
+//                     s.location,
+//                     s.status,
+//                     s.is_active,
+//                     s.type,
+//                     s.order_num,
+//                     s.user_id,
+//                     u.image
+//                 FROM shops s
+//                 INNER JOIN users u ON s.user_id = u.id
+//                 WHERE s.type = 'local_guide'
+//                 AND s.status = 'approved'
+//                 AND s.is_active = 1
+//                 ORDER BY
+//                     CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+//                     s.order_num ASC,
+//                     s.id ASC
+//             `;
+//         }
+
+//         else {
+//             return res.status(403).json({
+//                 success: false,
+//                 message: "Access denied!"
+//             });
+//         }
+
+//         const [data] = await db.query(query, params);
+
+//         return res.status(200).json({
+//             success: true,
+//             message: "Local Guide Shop List Success!",
+//             count: data.length,
+//             data
+//         });
+
+//     } catch (error) {
+//         console.log(error);
+
+//         return res.status(500).json({
+//             success: false,
+//             message: error.message
+//         });
+//     }
+// });
 

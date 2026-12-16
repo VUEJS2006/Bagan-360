@@ -756,18 +756,13 @@ export const airballonDelete = asyncHandel(async (req, res) => {
 });
 
 
+
 export const airballonShopList = asyncHandel(async (req, res) => {
     try {
-
         let query = "";
         let params = [];
 
-
-        // ADMIN
-
-
         if (req.user.role === "admin") {
-
             query = `
                 SELECT
                     s.id,
@@ -779,27 +774,25 @@ export const airballonShopList = asyncHandel(async (req, res) => {
                     s.type,
                     s.is_active,
                     s.user_id,
+                    s.order_num,
                     u.image
                 FROM shops s
                 JOIN users u ON s.user_id = u.id
                 WHERE s.type = 'air_balloon'
-               ORDER BY s.order_num ASC, s.id ASC
+                ORDER BY
+                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+                    s.order_num ASC,
+                    s.id ASC
             `;
         }
 
-
-        // SHOP
-
-
         else if (req.user.role === "shop") {
-
             const [shop] = await db.query(
                 `
-                SELECT
-                    id,
-                    type
+                SELECT id, type
                 FROM shops
                 WHERE user_id = ?
+                AND type = 'air_balloon'
                 `,
                 [req.user.id]
             );
@@ -807,7 +800,7 @@ export const airballonShopList = asyncHandel(async (req, res) => {
             if (shop.length === 0) {
                 return res.status(404).json({
                     success: false,
-                    message: "Shop not found!"
+                    message: "Air Balloon shop not found!"
                 });
             }
 
@@ -820,25 +813,23 @@ export const airballonShopList = asyncHandel(async (req, res) => {
                     s.shop_phone,
                     s.status,
                     s.type,
+                    s.order_num,
                     u.image,
                     s.user_id
-
                 FROM shops s
                 JOIN users u ON s.user_id = u.id
                 WHERE s.id = ?
                 AND s.type = 'air_balloon'
-               ORDER BY s.order_num ASC, s.id ASC
+                ORDER BY
+                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+                    s.order_num ASC,
+                    s.id ASC
             `;
 
             params = [shop[0].id];
         }
 
-
-        // USER
-
-
         else if (req.user.role === "user") {
-
             query = `
                 SELECT
                     s.id,
@@ -849,23 +840,22 @@ export const airballonShopList = asyncHandel(async (req, res) => {
                     s.status,
                     s.is_active,
                     s.type,
+                    s.order_num,
                     u.image,
                     s.user_id
-
                 FROM shops s
                 JOIN users u ON s.user_id = u.id
                 WHERE s.type = 'air_balloon'
                 AND s.status = 'approved'
-               ORDER BY s.order_num ASC, s.id ASC
+                AND s.is_active = 1
+                ORDER BY
+                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+                    s.order_num ASC,
+                    s.id ASC
             `;
         }
 
-
-        // OTHER ROLE
-
-
         else {
-
             return res.status(403).json({
                 success: false,
                 message: "Access denied!"
@@ -876,13 +866,12 @@ export const airballonShopList = asyncHandel(async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            message: "Air Ballon Data Success",
+            message: "Air Balloon Data Success",
             count: data.length,
             data
         });
 
     } catch (error) {
-
         console.log(error);
 
         return res.status(500).json({
@@ -891,6 +880,7 @@ export const airballonShopList = asyncHandel(async (req, res) => {
         });
     }
 });
+
 
 
 

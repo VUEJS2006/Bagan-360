@@ -840,6 +840,7 @@ export const hotelShopList = asyncHandel(async (req, res) => {
                     s.type,
                     s.is_active,
                     s.user_id,
+                    s.order_num,
                     u.image
                 FROM shops s
                 INNER JOIN users u ON s.user_id = u.id
@@ -880,6 +881,7 @@ export const hotelShopList = asyncHandel(async (req, res) => {
                     s.type,
                     s.is_active,
                     s.user_id,
+                    s.order_num,
                     u.image
                 FROM shops s
                 INNER JOIN users u ON s.user_id = u.id
@@ -903,6 +905,7 @@ export const hotelShopList = asyncHandel(async (req, res) => {
                     s.status,
                     s.is_active,
                     s.type,
+                    s.order_num,
                     s.user_id,
                     u.image
                 FROM shops s

@@ -1,10 +1,13 @@
 import nodemailer from "nodemailer";
 
 const transporter = nodemailer.createTransport({
-    service: "gmail",
+    host:'smtp-relay.brevo.com',
+    port:587,
+    secure:false,
+    // service: "gmail",
     auth: {
-        user: process.env.HOST_EMAIL,
-        pass: process.env.HOST_PASSWORD
+        user: process.env.BREVO_SMTP_USER,
+        pass: process.env.BREVO_API_KEY
     }
 });
 

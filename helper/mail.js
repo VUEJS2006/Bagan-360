@@ -1,19 +1,35 @@
 import nodemailer from "nodemailer";
 
+const senderEmail = process.env.BREVO_SENDER_MAIL;
 const transporter = nodemailer.createTransport({
     host:'smtp-relay.brevo.com',
     port:587,
     secure:false,
-    // service: "gmail",
     auth: {
         user: process.env.BREVO_SMTP_USER,
         pass: process.env.BREVO_API_KEY
     }
 });
 
+const deliverMail = async (mailOptions) => {
+    const missingConfig = [
+        ["BREVO_SMTP_USER", process.env.BREVO_SMTP_USER],
+        ["BREVO_API_KEY", process.env.BREVO_API_KEY],
+        ["BREVO_SENDER_MAIL", senderEmail]
+    ]
+        .filter(([, value]) => !value)
+        .map(([name]) => name);
+
+    if (missingConfig.length > 0) {
+        throw new Error(`Missing email configuration: ${missingConfig.join(", ")}`);
+    }
+
+    return transporter.sendMail(mailOptions);
+};
+
 export const sentOTP = async (email, otp) => {
-    await transporter.sendMail({
-        from: `"Bagan 360" <${process.env.HOST_EMAIL}>`,
+    await deliverMail({
+        from: `"Bagan 360" <${senderEmail}>`,
         to: email,
         subject: "Your Account Verification OTP - Bagan 360",
         html: `
@@ -83,10 +99,10 @@ export const sentOTP = async (email, otp) => {
 };
 
 export const sendMail = async (email, subject, message) => {
-    await transporter.sendMail({
-        from: `"Bagan 360" <${process.env.HOST_EMAIL}>`,
+    await deliverMail({
+        from: `"Bagan 360" <${senderEmail}>`,
         to: email,
-        subject: "Message For You...",
+        subject,
         html: `
         <!DOCTYPE html>
         <html>

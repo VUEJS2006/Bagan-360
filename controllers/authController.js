@@ -870,6 +870,7 @@ export const shopVerifyOTP = asyncHandel(async (req, res) => {
         try {
             await sendMail(
                 email,
+                "Shop Registration Successfully",
                 `
                     <h3>Shop Registration Successfully</h3>
                     <p>သင့်ဆိုင်အား အကောင့်ဖွင့်ခြင်း အောင်မြင်ပါသည်။</p>
@@ -942,6 +943,7 @@ export const shopApproved = asyncHandel(async (req, res) => {
         // Shop email ကို ပို့မယ်
         await sendMail(
             shop.email,
+            "Shop Account Approved",
             `<h3>Hello ${shop.shop_name}, သင့်အကောင့်အား အတည်ပြုပြီးပါပြီ။</h3>`
         );
 
@@ -993,6 +995,7 @@ export const shopCancel = asyncHandel(async (req, res) => {
 
         await sendMail(
             shop.email,
+            "Shop Account Update",
             `<h3>Hello ${shop.shop_name}, သင့်အကောက်အား လက်မခံပါ ငြင်းပယ်လိက်ပါသည်။ </h3>`
         )
         res.status(200).json({

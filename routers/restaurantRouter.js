@@ -11,7 +11,7 @@ router.put('/admin/res/menu/update/:id', authenticated, upload.single("image"), 
 router.delete('/admin/res/menu/delete/:id', authenticated, resMenuDelete)
 
 
-router.get('/restaurant/list', authenticated, restaurantList);
+router.get('/restaurant/list', restaurantList);
 router.get('/restaurant/details/:id', authenticated, restaurantDetails);
 router.get('/res/menu/deatils/:id', authenticated, restMenuDeatils)
 export default router;

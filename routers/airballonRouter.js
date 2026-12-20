@@ -53,7 +53,6 @@ router.delete(
 
 router.get(
     "/air_balloon/shop/list",
-    authenticated,
     airballonShopList
 );
 

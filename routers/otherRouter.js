@@ -53,7 +53,6 @@ router.delete(
 
 router.get(
     "/other/shop/list",
-    authenticated,
     otherShopList
 );
 

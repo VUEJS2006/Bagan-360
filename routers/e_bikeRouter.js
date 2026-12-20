@@ -11,7 +11,7 @@ router.put('/admin/e-bike/update/:id', authenticated, upload.single("image"), eB
 router.delete('/admin/e-bike/delete/:id', authenticated, eBikeDelete);
 
 // Mobile
-router.get('/e-bike/shop/list', authenticated, eBikeShopList);
+router.get('/e-bike/shop/list', eBikeShopList);
 router.get('/e-bike/shop/details/:id', authenticated, eBikeShopDetail);
 router.get('/mobile/e-bike/details/:id', authenticated, eBikeDetails);
 export default router;

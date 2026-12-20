@@ -11,7 +11,7 @@ router.put('/admin/thonebane/update/:id', authenticated, upload.single("image"),
 router.delete('/admin/thonebane/delete/:id', authenticated, thonebaneDelete);
 
 // Mobile
-router.get('/thonebane/shop/list', authenticated, thonebaneShopList);
+router.get('/thonebane/shop/list', thonebaneShopList);
 router.get('/thonebane/shop/details/:id', authenticated, thonebaneShopDetails)
 router.get('/mobile/thonebane/details/:id', authenticated, thonebaneDetails)
 export default router;

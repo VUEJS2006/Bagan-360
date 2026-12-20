@@ -63,7 +63,6 @@ router.get(
 
 router.get(
     "/hotel/shop/list",
-    authenticated,
     hotelShopList
 );
 

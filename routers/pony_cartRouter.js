@@ -11,7 +11,7 @@ router.put('/admin/pony-cart/update/:id', authenticated, upload.single("image"),
 router.delete('/admin/pony_cart/delete/:id', authenticated, ponyCartDelete);
 
 // Mobile
-router.get('/v1/pony-cart/shop', authenticated, ponyCartShopList);
+router.get('/v1/pony-cart/shop', ponyCartShopList);
 router.get('/pony-cart/shop/details/:id', authenticated, ponyCartShopDetails)
 router.get('/mobile/pony-cart/details/:id', authenticated, ponyCartDetails)
 export default router;

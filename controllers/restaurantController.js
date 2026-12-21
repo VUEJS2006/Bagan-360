@@ -303,142 +303,34 @@ export const restMenuCreate = asyncHandel(async (req, res) => {
 });
 
 
-export const restaurantList = asyncHandel(async (req, res) => {
+export const restaurantList = asyncHandel(async (_req, res) => {
     try {
-        let query = "";
-        let params = [];
+        const [data] = await db.query(`
+            SELECT
+                s.id,
+                s.shop_name,
+                s.shop_address,
+                s.shop_phone,
+                s.location,
+                s.status,
+                s.is_active,
+                s.type,
+                s.order_num,
+                u.image,
+                s.user_id
+            FROM shops s
+            JOIN users u ON s.user_id = u.id
+            WHERE s.type = 'restaurant'
+            AND s.status = 'approved'
+            AND s.is_active = 1
+            ORDER BY
+                CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+                s.order_num ASC,
+                s.id ASC
+        `);
 
-        if (req.user.role === "admin") {
-            query = `
-                SELECT
-                    s.id,
-                    s.shop_name,
-                    s.shop_address,
-                    s.location,
-                    s.shop_phone,
-                    s.status,
-                    s.is_active,
-                    s.type,
-                    s.user_id,
-                    s.order_num,
-                    u.image
-                FROM shops s
-                JOIN users u ON s.user_id = u.id
-                WHERE s.type = 'restaurant'
-                ORDER BY
-                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
-                    s.order_num ASC,
-                    s.id ASC
-            `;
-        }
-
-        else if (req.user.role === "shop") {
-            const [shop] = await db.query(
-                `
-                SELECT id, type
-                FROM shops
-                WHERE user_id = ?
-                AND type = 'restaurant'
-                `,
-                [req.user.id]
-            );
-
-            if (shop.length === 0) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Shop not found!"
-                });
-            }
-
-            query = `
-                SELECT
-                    s.id,
-                    s.shop_name,
-                    s.location,
-                    s.shop_address,
-                    s.shop_phone,
-                    s.status,
-                    s.is_active,
-                    s.type,
-                    s.order_num,
-                    u.image,
-                    s.user_id
-                FROM shops s
-                JOIN users u ON s.user_id = u.id
-                WHERE s.id = ?
-                AND s.type = 'restaurant'
-                ORDER BY
-                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
-                    s.order_num ASC,
-                    s.id ASC
-            `;
-
-            params = [shop[0].id];
-        }
-
-        else if (req.user.role === "user") {
-            query = `
-                SELECT
-                    s.id,
-                    s.shop_name,
-                    s.shop_address,
-                    s.shop_phone,
-                    s.location,
-                    s.status,
-                    s.is_active,
-                    s.type,
-                    s.order_num,
-                    u.image,
-                    s.user_id
-                FROM shops s
-                JOIN users u ON s.user_id = u.id
-                WHERE s.type = 'restaurant'
-                AND s.status = 'approved'
-                AND s.is_active = 1
-                ORDER BY
-                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
-                    s.order_num ASC,
-                    s.id ASC
-            `;
-        }
-
-        else {
-            return res.status(403).json({
-                success: false,
-                message: "Access denied!"
-            });
-        }
-
-        const [data] = await db.query(query, params);
-
-        let cartShopId = null;
-
-        if (req.user.role === "user") {
-            const [cart] = await db.query(
-                `
-                SELECT DISTINCT m.shop_id
-                FROM cart c
-                INNER JOIN res_menu m ON c.menu_id = m.id
-                WHERE c.user_id = ?
-                `,
-                [req.user.id]
-            );
-
-            if (cart.length > 0) {
-                cartShopId = cart[0].shop_id;
-            }
-        }
-
-        if (req.user.role === "user") {
-            for (const restaurant of data) {
-                if (cartShopId === null) {
-                    restaurant.can_add = true;
-                } else if (cartShopId === restaurant.id) {
-                    restaurant.can_add = true;
-                } else {
-                    restaurant.can_add = false;
-                }
-            }
+        for (const restaurant of data) {
+            restaurant.can_add = true;
         }
 
         return res.status(200).json({

@@ -823,115 +823,31 @@ export const hotelDelete = asyncHandel(async (req, res) => {
 
 
 
-export const hotelShopList = asyncHandel(async (req, res) => {
+export const hotelShopList = asyncHandel(async (_req, res) => {
     try {
-        let query = "";
-        let params = [];
-
-        if (req.user.role === "admin") {
-            query = `
-                SELECT
-                    s.id,
-                    s.shop_name,
-                    s.shop_address,
-                    s.location,
-                    s.shop_phone,
-                    s.status,
-                    s.type,
-                    s.is_active,
-                    s.user_id,
-                    s.order_num,
-                    u.image
-                FROM shops s
-                INNER JOIN users u ON s.user_id = u.id
-                WHERE s.type = 'hotel'
-                ORDER BY
-                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
-                    s.order_num ASC,
-                    s.id ASC
-            `;
-        }
-
-        else if (req.user.role === "shop") {
-            const [shop] = await db.query(
-                `
-                SELECT
-                    id,
-                    type
-                FROM shops
-                WHERE user_id = ?
-                AND type = 'hotel'
-                `,
-                [req.user.id]
-            );
-
-            if (shop.length === 0) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Hotel shop not found!"
-                });
-            }
-
-            query = `
-                SELECT
-                    s.id,
-                    s.shop_name,
-                    s.location,
-                    s.shop_address,
-                    s.shop_phone,
-                    s.status,
-                    s.type,
-                    s.is_active,
-                    s.user_id,
-                    s.order_num,
-                    u.image
-                FROM shops s
-                INNER JOIN users u ON s.user_id = u.id
-                WHERE s.id = ?
-                AND s.type = 'hotel'
-                ORDER BY
-                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
-                    s.order_num ASC,
-                    s.id ASC
-            `;
-
-            params = [shop[0].id];
-        }
-
-        else if (req.user.role === "user") {
-            query = `
-                SELECT
-                    s.id,
-                    s.shop_name,
-                    s.shop_address,
-                    s.shop_phone,
-                    s.location,
-                    s.status,
-                    s.is_active,
-                    s.type,
-                    s.order_num,
-                    s.user_id,
-                    u.image
-                FROM shops s
-                INNER JOIN users u ON s.user_id = u.id
-                WHERE s.type = 'hotel'
-                AND s.status = 'approved'
-                AND s.is_active = 1
-                ORDER BY
-                    CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
-                    s.order_num ASC,
-                    s.id ASC
-            `;
-        }
-
-        else {
-            return res.status(403).json({
-                success: false,
-                message: "Access denied!"
-            });
-        }
-
-        const [data] = await db.query(query, params);
+        const [data] = await db.query(`
+            SELECT
+                s.id,
+                s.shop_name,
+                s.shop_address,
+                s.shop_phone,
+                s.location,
+                s.status,
+                s.is_active,
+                s.type,
+                s.order_num,
+                s.user_id,
+                u.image
+            FROM shops s
+            INNER JOIN users u ON s.user_id = u.id
+            WHERE s.type = 'hotel'
+            AND s.status = 'approved'
+            AND s.is_active = 1
+            ORDER BY
+                CASE WHEN s.order_num = 0 THEN 1 ELSE 0 END ASC,
+                s.order_num ASC,
+                s.id ASC
+        `);
 
         return res.status(200).json({
             success: true,

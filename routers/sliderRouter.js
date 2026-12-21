@@ -13,5 +13,5 @@ router.delete('/admin/slider/delete/:id', authenticated, sliderDelete);
 
 
 // Mobile
-router.get('/mobile/slider/list', authenticated, sliderMobileList);
+router.get('/mobile/slider/list', sliderMobileList);
 export default router;

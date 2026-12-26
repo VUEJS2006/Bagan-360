@@ -248,21 +248,21 @@ export const carPriceUpdate = asyncHandel(async (req, res) => {
             });
         }
 
-        for (const item of prices) {
-            if (
-                item.index_num === undefined ||
-                !Number.isInteger(Number(item.index_num)) ||
-                Number(item.index_num) < 1 ||
-                !item.price_type ||
-                item.price === undefined ||
-                item.price === null
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Index number, price type and price are required!"
-                });
-            }
-        }
+        // for (const item of prices) {
+        //     if (
+        //         item.index_num === undefined ||
+        //         !Number.isInteger(Number(item.index_num)) ||
+        //         Number(item.index_num) < 1 ||
+        //         !item.price_type ||
+        //         item.price === undefined ||
+        //         item.price === null
+        //     ) {
+        //         return res.status(400).json({
+        //             success: false,
+        //             message: "Index number, price type and price are required!"
+        //         });
+        //     }
+        // }
 
         const indexNums = prices.map(item => Number(item.index_num));
 

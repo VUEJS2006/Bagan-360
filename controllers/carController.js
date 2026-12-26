@@ -114,10 +114,11 @@ export const carCreate = asyncHandel(async (req, res) => {
                 status,
                 is_active,
                 image
-            ) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 shop_id,
+                type_id,
                 name,
                 guest || null,
                 location,

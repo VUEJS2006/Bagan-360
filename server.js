@@ -39,7 +39,7 @@ import ponyCartRouter from "./routers/pony_cartRouter.js"
 import localGuideRouter from "./routers/localGuideRouter.js"
 import ponyCartBookingRouter from "./routers/pony_cartBookingRouter.js"
 import carTypeRouter from "./routers/car_typeRouter.js"
-
+import carPriceRouter from "./routers/car_priceRouter.js"
 
 
 import cors from "cors"
@@ -151,6 +151,7 @@ app.use('/api', ponyCartRouter);
 app.use('/api', localGuideRouter);
 app.use('/api', ponyCartBookingRouter);
 app.use('/api', carTypeRouter);
+app.use('/api', carPriceRouter);
 
 app.use(uploadErrorHandler);
 

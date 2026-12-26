@@ -248,23 +248,25 @@ export const carPriceUpdate = asyncHandel(async (req, res) => {
             });
         }
 
-        // for (const item of prices) {
-        //     if (
-        //         item.index_num === undefined ||
-        //         !Number.isInteger(Number(item.index_num)) ||
-        //         Number(item.index_num) < 1 ||
-        //         !item.price_type ||
-        //         item.price === undefined ||
-        //         item.price === null
-        //     ) {
-        //         return res.status(400).json({
-        //             success: false,
-        //             message: "Index number, price type and price are required!"
-        //         });
-        //     }
-        // }
+        for (const item of prices) {
+            if (
+                (item.index_num !== undefined &&
+                    (!Number.isInteger(Number(item.index_num)) ||
+                        Number(item.index_num) < 1)) ||
+                !item.price_type ||
+                item.price === undefined ||
+                item.price === null
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Index number, price type and price are required!"
+                });
+            }
+        }
 
-        const indexNums = prices.map(item => Number(item.index_num));
+        const indexNums = prices
+            .filter(item => item.index_num !== undefined)
+            .map(item => Number(item.index_num));
 
         if (new Set(indexNums).size !== indexNums.length) {
             return res.status(400).json({
@@ -304,10 +306,7 @@ export const carPriceUpdate = asyncHandel(async (req, res) => {
             carParams.push(shop_id);
         }
 
-        const [car] = await db.query(
-            carQuery,
-            carParams
-        );
+        const [car] = await db.query(carQuery, carParams);
 
         if (car.length === 0) {
             return res.status(404).json({
@@ -315,6 +314,8 @@ export const carPriceUpdate = asyncHandel(async (req, res) => {
                 message: "Car not found!"
             });
         }
+
+        shop_id = car[0].shop_id;
 
         const connection = await db.getConnection();
 
@@ -324,6 +325,24 @@ export const carPriceUpdate = asyncHandel(async (req, res) => {
             const data = [];
 
             for (const item of prices) {
+                let index_num = item.index_num;
+
+                if (index_num === undefined) {
+                    const [lastIndex] = await connection.query(
+                        `
+                        SELECT COALESCE(MAX(index_num), 0) + 1 AS next_index
+                        FROM car_prices
+                        WHERE car_id = ?
+                        AND shop_id = ?
+                        `,
+                        [car_id, shop_id]
+                    );
+
+                    index_num = lastIndex[0].next_index;
+                } else {
+                    index_num = Number(index_num);
+                }
+
                 const [existingPrice] = await connection.query(
                     `
                     SELECT id
@@ -333,44 +352,57 @@ export const carPriceUpdate = asyncHandel(async (req, res) => {
                     AND index_num = ?
                     FOR UPDATE
                     `,
-                    [
-                        car_id,
-                        car[0].shop_id,
-                        item.index_num
-                    ]
+                    [car_id, shop_id, index_num]
                 );
 
-                if (existingPrice.length === 0) {
-                    await connection.rollback();
+                if (existingPrice.length > 0) {
+                    await connection.query(
+                        `
+                        UPDATE car_prices
+                        SET price_type = ?, price = ?
+                        WHERE car_id = ?
+                        AND shop_id = ?
+                        AND index_num = ?
+                        `,
+                        [
+                            item.price_type,
+                            item.price,
+                            car_id,
+                            shop_id,
+                            index_num
+                        ]
+                    );
+                } else {
+                    const [result] = await connection.query(
+                        `
+                        INSERT INTO car_prices
+                        (shop_id, car_id, index_num, price_type, price)
+                        VALUES (?, ?, ?, ?, ?)
+                        `,
+                        [
+                            shop_id,
+                            car_id,
+                            index_num,
+                            item.price_type,
+                            item.price
+                        ]
+                    );
 
-                    return res.status(404).json({
-                        success: false,
-                        message: `Price index ${item.index_num} not found!`
+                    data.push({
+                        id: result.insertId,
+                        shop_id,
+                        car_id,
+                        index_num,
+                        price_type: item.price_type,
+                        price: item.price
                     });
-                }
 
-                await connection.query(
-                    `
-                    UPDATE car_prices
-                    SET
-                        price_type = ?,
-                        price = ?
-                    WHERE car_id = ?
-                    AND shop_id = ?
-                    AND index_num = ?
-                    `,
-                    [
-                        item.price_type,
-                        item.price,
-                        car_id,
-                        car[0].shop_id,
-                        item.index_num
-                    ]
-                );
+                    continue;
+                }
 
                 data.push({
                     car_id,
-                    index_num: Number(item.index_num),
+                    index_num,
                     price_type: item.price_type,
                     price: item.price
                 });

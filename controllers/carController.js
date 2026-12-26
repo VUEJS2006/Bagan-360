@@ -372,7 +372,7 @@ export const carUpdate = asyncHandel(async (req, res) => {
 
         const [data] = await db.query(
             `
-            UPDATE pony_carts
+            UPDATE cars
             SET
                 name = ?,
                 guest = ?,

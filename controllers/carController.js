@@ -696,10 +696,8 @@ export const carShopDetails = asyncHandel(async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Shop Detail Success!",
-            data: {
-                shop: shop[0],
-                data
-            }
+            shop:shop[0],
+            data
         });
 
     } catch (error) {

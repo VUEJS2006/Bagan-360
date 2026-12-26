@@ -665,20 +665,21 @@ export const carShopDetails = asyncHandel(async (req, res) => {
                         '%d-%m-%Y'
                     ) AS created_at,
                     s.shop_name,
-                    COALESCE (
-                        SELECT JSON_ARRAYAGG(
-                             JSON_OBJECT(
-                                'id', cp.id,
-                                'index_num', cp.index_num,
-                                'price_type', cp.price_type,
-                                'price', cp.price
-                             )
+                    COALESCE(
+                        (
+                            SELECT JSON_ARRAYAGG(
+                                JSON_OBJECT(
+                                    'id', cp.id,
+                                    'index_num', cp.index_num,
+                                    'price_type', cp.price_type,
+                                    'price', cp.price
+                                )
+                            )
+                            FROM car_prices cp
+                            WHERE cp.car_id = c.id
                         ),
-                        FROM car_prices cp
-                        WHERE cp.car_id = c.id
-                    ),
-                     JSON_ARRAY()
-                 )
+                        JSON_ARRAY()
+                    ) AS prices
 
                 FROM cars c
                 LEFT JOIN shops s

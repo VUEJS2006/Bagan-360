@@ -149,9 +149,8 @@ export const carPriceCreate = asyncHandel(async (req, res) => {
 
 export const carPriceList = asyncHandel(async (req, res) => {
     try {
-
         let query = "";
-        let params = []
+        let params = [];
 
         if (req.user.role === "admin") {
             query = `
@@ -164,20 +163,15 @@ export const carPriceList = asyncHandel(async (req, res) => {
                     cp.price,
                     c.name AS car_name,
                     c.type_id,
-                    t.name
-
-                FROM car_prices cp 
-
-                LEFT JOIN cars c 
+                    t.name AS car_type_name
+                FROM car_prices cp
+                LEFT JOIN cars c
                     ON cp.car_id = c.id
-                
-                INNER JOIN car_types t
-                ON c.type_id = t.id
-
+                LEFT JOIN car_types t
+                    ON c.type_id = t.id
                 ORDER BY cp.id ASC
             `;
-        }
-        else if (req.user.role === "shop") {
+        } else if (req.user.role === "shop") {
             const [shop] = await db.query(
                 "SELECT id FROM shops WHERE user_id = ?",
                 [req.user.id]
@@ -189,6 +183,7 @@ export const carPriceList = asyncHandel(async (req, res) => {
                     message: "Shop not found!"
                 });
             }
+
             query = `
                 SELECT
                     cp.id,
@@ -199,34 +194,25 @@ export const carPriceList = asyncHandel(async (req, res) => {
                     cp.price,
                     c.name AS car_name,
                     c.type_id,
-                    t.name
-
-                FROM car_prices cp 
-
-                LEFT JOIN cars c 
+                    t.name AS car_type_name
+                FROM car_prices cp
+                LEFT JOIN cars c
                     ON cp.car_id = c.id
-                
-                INNER JOIN car_types t
-                ON c.type_id = c.id
-
+                LEFT JOIN car_types t
+                    ON c.type_id = t.id
                 WHERE cp.shop_id = ?
-
-                ORDER BY cp.id ASC
+                ORDER BY cp.index_num ASC
             `;
 
             params.push(shop[0].id);
-        }
-        else {
+        } else {
             return res.status(403).json({
                 success: false,
                 message: "Access denied!"
             });
         }
 
-        const [data] = await db.query(
-            query,
-            params
-        );
+        const [data] = await db.query(query, params);
 
         return res.status(200).json({
             success: true,
@@ -236,12 +222,13 @@ export const carPriceList = asyncHandel(async (req, res) => {
 
     } catch (error) {
         console.log(error);
+
         return res.status(500).json({
             success: false,
             message: error.message
         });
     }
-})
+});
 
 export const carPriceUpdate = asyncHandel(async (req, res) => {
     try {

@@ -685,7 +685,7 @@ export const carShopDetails = asyncHandel(async (req, res) => {
                 LEFT JOIN shops s
                     ON c.shop_id = s.id
                 INNER JOIN car_types t
-                   ON c.type_id = c.id
+                   ON c.type_id = t.id
             WHERE c.shop_id = ?
                 AND c.is_active = 1
             ORDER BY c.id ASC

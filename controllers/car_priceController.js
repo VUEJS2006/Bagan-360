@@ -232,9 +232,8 @@ export const carPriceList = asyncHandel(async (req, res) => {
 
 export const carPriceUpdate = asyncHandel(async (req, res) => {
     try {
+        const { car_id, prices } = req.body;
 
-        const { id } = req.params;
-        const { index_num, price_type, price } = req.body
         if (!["admin", "shop"].includes(req.user.role)) {
             return res.status(403).json({
                 success: false,
@@ -242,21 +241,40 @@ export const carPriceUpdate = asyncHandel(async (req, res) => {
             });
         }
 
-        if (
-            !Number.isInteger(Number(index_num)) ||
-            Number(index_num) < 1 ||
-            !price_type ||
-            price === undefined ||
-            price === null
-        ) {
+        if (!car_id || !Array.isArray(prices) || prices.length === 0) {
             return res.status(400).json({
                 success: false,
-                message: "Index number, price type and price are required!"
+                message: "Car ID and prices are required!"
             });
         }
-        let shop_id = null;
-        if (req.user.role === "shop") {
 
+        for (const item of prices) {
+            if (
+                !Number.isInteger(Number(item.index_num)) ||
+                Number(item.index_num) < 1 ||
+                !item.price_type ||
+                item.price === undefined ||
+                item.price === null
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Index number, price type and price are required!"
+                });
+            }
+        }
+
+        const indexNums = prices.map(item => Number(item.index_num));
+
+        if (new Set(indexNums).size !== indexNums.length) {
+            return res.status(400).json({
+                success: false,
+                message: "Duplicate index number!"
+            });
+        }
+
+        let shop_id = null;
+
+        if (req.user.role === "shop") {
             const [shop] = await db.query(
                 "SELECT id FROM shops WHERE user_id = ?",
                 [req.user.id]
@@ -271,76 +289,117 @@ export const carPriceUpdate = asyncHandel(async (req, res) => {
 
             shop_id = shop[0].id;
         }
-        let priceQuery = `
-            SELECT *
-            FROM car_prices
+
+        let carQuery = `
+            SELECT id, shop_id
+            FROM cars
             WHERE id = ?
         `;
-        let priceParams = [id];
+
+        let carParams = [car_id];
+
         if (req.user.role === "shop") {
-
-            priceQuery += `
-                AND shop_id = ?
-            `;
-
-            priceParams.push(shop_id);
+            carQuery += ` AND shop_id = ?`;
+            carParams.push(shop_id);
         }
-        const [priceData] = await db.query(
-            priceQuery,
-            priceParams
-        );
-        if (priceData.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "Car Price not found!"
-            });
-        }
+
         const [car] = await db.query(
-            "SELECT id FROM cars WHERE id = ? AND shop_id = ?",
-            [car_id, priceData[0].shop_id]
+            carQuery,
+            carParams
         );
+
         if (car.length === 0) {
             return res.status(404).json({
                 success: false,
                 message: "Car not found!"
             });
         }
-        const [data] = await db.query(
-            `
-            UPDATE car_prices
-            SET
-                car_id = ?,
-                index_num = ?,
-                price_type = ?,
-                price = ?
-            WHERE id = ?
-            `,
-            [
-                car_id,
-                index_num,
-                price_type,
-                price,
-                id
-            ]
-        );
 
-        return res.status(200).json({
-            success: true,
-            message: "Car price Update successfully!",
-            data
-        });
+        const connection = await db.getConnection();
 
+        try {
+            await connection.beginTransaction();
 
+            const data = [];
 
+            for (const item of prices) {
+                const [existingPrice] = await connection.query(
+                    `
+                    SELECT id
+                    FROM car_prices
+                    WHERE car_id = ?
+                    AND shop_id = ?
+                    AND index_num = ?
+                    FOR UPDATE
+                    `,
+                    [
+                        car_id,
+                        car[0].shop_id,
+                        item.index_num
+                    ]
+                );
+
+                if (existingPrice.length === 0) {
+                    await connection.rollback();
+
+                    return res.status(404).json({
+                        success: false,
+                        message: `Price index ${item.index_num} not found!`
+                    });
+                }
+
+                await connection.query(
+                    `
+                    UPDATE car_prices
+                    SET
+                        price_type = ?,
+                        price = ?
+                    WHERE car_id = ?
+                    AND shop_id = ?
+                    AND index_num = ?
+                    `,
+                    [
+                        item.price_type,
+                        item.price,
+                        car_id,
+                        car[0].shop_id,
+                        item.index_num
+                    ]
+                );
+
+                data.push({
+                    car_id,
+                    index_num: Number(item.index_num),
+                    price_type: item.price_type,
+                    price: item.price
+                });
+            }
+
+            await connection.commit();
+
+            return res.status(200).json({
+                success: true,
+                message: "Car prices updated successfully!",
+                data
+            });
+
+        } catch (error) {
+            await connection.rollback();
+            throw error;
+
+        } finally {
+            connection.release();
+        }
 
     } catch (error) {
         console.log(error);
+
         return res.status(500).json({
             success: false,
             message: error.message
         });
     }
-})
+});
 
 export const carPriceDelete = asyncHandel(async (req, res) => {
     try {

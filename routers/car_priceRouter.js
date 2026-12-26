@@ -7,7 +7,7 @@ const router = express.Router()
 // Admin
 router.post('/admin/car/price/create', authenticated, carPriceCreate);
 router.get('/admin/car/price/list', authenticated, carPriceList);
-router.put('/admin/car/price/update/:id', authenticated, carPriceUpdate);
+router.put('/admin/car/price/update', authenticated, carPriceUpdate);
 router.delete('/admin/car/price/delete/:id', authenticated, carPriceDelete);
 
 // Mobile

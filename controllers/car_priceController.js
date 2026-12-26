@@ -250,6 +250,7 @@ export const carPriceUpdate = asyncHandel(async (req, res) => {
 
         for (const item of prices) {
             if (
+                item.index_num === undefined ||
                 !Number.isInteger(Number(item.index_num)) ||
                 Number(item.index_num) < 1 ||
                 !item.price_type ||

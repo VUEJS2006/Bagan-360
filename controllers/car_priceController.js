@@ -6,12 +6,14 @@ export const carPriceCreate = asyncHandel(async (req, res) => {
     try {
         let { shop_id: bodyShopId, car_id, prices } = req.body;
         let shop_id;
+
         if (!["admin", "shop"].includes(req.user.role)) {
             return res.status(403).json({
                 success: false,
                 message: "Access denied!"
             });
         }
+
         if (req.user.role === "shop") {
             const [shops] = await db.query(
                 "SELECT id FROM shops WHERE user_id = ?",
@@ -27,6 +29,7 @@ export const carPriceCreate = asyncHandel(async (req, res) => {
 
             shop_id = shops[0].id;
         }
+
         if (req.user.role === "admin") {
             if (!bodyShopId) {
                 return res.status(400).json({
@@ -56,10 +59,12 @@ export const carPriceCreate = asyncHandel(async (req, res) => {
                 message: "Car ID and prices are required!"
             });
         }
+
         const [car] = await db.query(
             "SELECT id FROM cars WHERE id = ? AND shop_id = ?",
             [car_id, shop_id]
         );
+
         if (car.length === 0) {
             return res.status(404).json({
                 success: false,
@@ -69,43 +74,55 @@ export const carPriceCreate = asyncHandel(async (req, res) => {
 
         for (const item of prices) {
             if (
-                !Number.isInteger(Number(item.index_num)) || Number(item.index_num) < 1 || !item.price_types || item.price === undefined ||
+                !item.price_type ||
+                item.price === undefined ||
                 item.price === null
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: "Index number, price type and price are required!"
+                    message: "Price type and price are required!"
                 });
             }
         }
+
         const connection = await db.getConnection();
+
         try {
             await connection.beginTransaction();
-            const data = []
-            for (const item of prices) {
+
+            const data = [];
+
+            for (let i = 0; i < prices.length; i++) {
+                const item = prices[i];
+                const index_num = i + 1;
+
                 const [result] = await connection.query(
                     `
-                    INSERT INTO car_prices (shop_id,car_id,index_num,price_type,price) VALUES (?,?,?,?,?)
-                
+                    INSERT INTO car_prices
+                    (shop_id, car_id, index_num, price_type, price)
+                    VALUES (?, ?, ?, ?, ?)
                     `,
                     [
                         shop_id,
                         car_id,
-                        item.index_num,
+                        index_num,
                         item.price_type,
                         item.price
                     ]
                 );
+
                 data.push({
                     id: result.insertId,
                     shop_id,
                     car_id,
-                    index_num: item.index_num,
+                    index_num,
                     price_type: item.price_type,
                     price: item.price
                 });
             }
+
             await connection.commit();
+
             return res.status(201).json({
                 success: true,
                 message: "Car prices created successfully!",
@@ -115,13 +132,12 @@ export const carPriceCreate = asyncHandel(async (req, res) => {
         } catch (error) {
             await connection.rollback();
             throw error;
+
         } finally {
             connection.release();
         }
 
-
     } catch (error) {
-
         console.log(error);
 
         return res.status(500).json({
@@ -129,7 +145,7 @@ export const carPriceCreate = asyncHandel(async (req, res) => {
             message: error.message
         });
     }
-})
+});
 
 export const carPriceList = asyncHandel(async (req, res) => {
     try {

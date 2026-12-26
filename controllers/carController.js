@@ -9,7 +9,7 @@ import { saveCompressedImage } from "../helper/imageUpload.js";
 export const carCreate = asyncHandel(async (req, res) => {
     try {
         const {
-            shopId: bodyShopId,
+            shop_id: bodyShopId,
             name,
             type_id,
             guest,
@@ -30,7 +30,7 @@ export const carCreate = asyncHandel(async (req, res) => {
 
         if (req.user.role === "shop") {
             const [shops] = await db.query(
-                "SELECT * FROM shops WHERE user_id = ?",
+                "SELECT id FROM shops WHERE user_id = ?",
                 [req.user.id]
             );
 
@@ -56,7 +56,7 @@ export const carCreate = asyncHandel(async (req, res) => {
         }
 
         const [shop] = await db.query(
-            "SELECT * FROM shops WHERE id = ?",
+            "SELECT id FROM shops WHERE id = ?",
             [shop_id]
         );
 
@@ -67,18 +67,22 @@ export const carCreate = asyncHandel(async (req, res) => {
             });
         }
 
-        const [types] = await db.query("SELECT * FROM car_types WHERE id = ?", [type_id])
+        if (!name || !status || !type_id) {
+            return res.status(400).json({
+                success: false,
+                message: "Name, type ID and status are required!"
+            });
+        }
+
+        const [types] = await db.query(
+            "SELECT id FROM car_types WHERE id = ?",
+            [type_id]
+        );
+
         if (types.length === 0) {
             return res.status(404).json({
                 success: false,
                 message: "Type not found!"
-            });
-        }
-
-        if (!name || !status || !type_id) {
-            return res.status(400).json({
-                success: false,
-                message: "All field are required!"
             });
         }
 
@@ -114,7 +118,8 @@ export const carCreate = asyncHandel(async (req, res) => {
                 status,
                 is_active,
                 image
-            ) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?)
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 shop_id,
@@ -131,12 +136,24 @@ export const carCreate = asyncHandel(async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message: "Create successfully.",
-            data
+            message: "Car created successfully!",
+            data: {
+                id: data.insertId,
+                shop_id,
+                type_id,
+                name,
+                guest: guest || null,
+                location,
+                description: description || null,
+                status,
+                is_active,
+                image: imagePath
+            }
         });
 
     } catch (error) {
         console.log(error);
+
         return res.status(500).json({
             success: false,
             message: error.message
@@ -148,53 +165,19 @@ export const carList = asyncHandel(async (req, res) => {
     try {
         let query = "";
         let params = [];
+
+        if (!["admin", "shop"].includes(req.user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied!"
+            });
+        }
+
         let shop_id = null;
 
-        if (req.user.role === "admin") {
-            query = `
-                SELECT 
-                    c.id,
-                    c.shop_id,
-                    c.name,
-                    c.type_id,
-                    c.guest,
-                    c.description,
-                    c.location,
-                    c.status,
-                    c.is_active,
-                    c.image,
-                    t.id,
-                    t.name,
-                    DATE_FORMAT(
-                        c.created_at,
-                        '%d-%m-%Y'
-                    ) AS created_at,
-                    s.shop_name,
-                    COALESCE(
-                        (
-                            SELECT JSON_ARRAYAGG(
-                                JSON_OBJECT(
-                                    'id', cp.id,
-                                    'index_num', cp.index_num,
-                                    'price_type', cp.price_type,
-                                    'price', cp.price
-                                )
-                            )
-                            FROM car_prices cp
-                            WHERE cp.car_id = c.id
-                        ),
-                        JSON_ARRAY()
-                    ) AS prices
-                FROM cars c
-                LEFT JOIN shops s
-                    ON c.shop_id = s.id
-                INNER JOIN car_types t
-                   ON c.type_id = t.id
-                ORDER BY c.id ASC
-            `;
-        } else if (req.user.role === "shop") {
+        if (req.user.role === "shop") {
             const [shops] = await db.query(
-                "SELECT * FROM shops WHERE user_id = ?",
+                "SELECT id FROM shops WHERE user_id = ?",
                 [req.user.id]
             );
 
@@ -206,70 +189,83 @@ export const carList = asyncHandel(async (req, res) => {
             }
 
             shop_id = shops[0].id;
+        }
 
-            query = `
-                SELECT 
-                    c.id,
-                    c.shop_id,
-                    c.name,
-                    c.type_id,
-                    c.guest,
-                    c.description,
-                    c.location,
-                    c.status,
-                    c.is_active,
-                    c.image,
-                    t.id,
-                    t.name,
-                    DATE_FORMAT(
-                        c.created_at,
-                        '%d-%m-%Y'
-                    ) AS created_at,
-                    s.shop_name,
-                    COALESCE(
-                        (
-                            SELECT JSON_ARRAYAGG(
-                                JSON_OBJECT(
-                                    'id', cp.id,
-                                    'index_num', cp.index_num,
-                                    'price_type', cp.price_type,
-                                    'price', cp.price
-                                )
+        query = `
+            SELECT 
+                c.id,
+                c.shop_id,
+                c.name,
+                c.type_id,
+                t.id AS car_type_id,
+                t.name AS car_type_name,
+                c.guest,
+                c.description,
+                c.location,
+                c.status,
+                c.is_active,
+                c.image,
+
+                DATE_FORMAT(
+                    c.created_at,
+                    '%d-%m-%Y'
+                ) AS created_at,
+
+                s.shop_name,
+
+                COALESCE(
+                    (
+                        SELECT JSON_ARRAYAGG(
+                            JSON_OBJECT(
+                                'id', cp.id,
+                                'index_num', cp.index_num,
+                                'price_type', cp.price_type,
+                                'price', cp.price
                             )
-                            FROM car_prices cp
-                            WHERE cp.car_id = c.id
-                        ),
-                        JSON_ARRAY()
-                    ) AS prices
+                        )
+                        FROM car_prices cp
+                        WHERE cp.car_id = c.id
+                        AND cp.shop_id = c.shop_id
+                    ),
+                    JSON_ARRAY()
+                ) AS prices
 
-                FROM cars c
-                LEFT JOIN shops s
-                    ON c.shop_id = s.id
-                INNER JOIN car_types t
-                   ON c.type_id = t.id
+            FROM cars c
+
+            LEFT JOIN shops s
+                ON c.shop_id = s.id
+
+            INNER JOIN car_types t
+                ON c.type_id = t.id
+        `;
+
+        if (req.user.role === "shop") {
+            query += `
                 WHERE c.shop_id = ?
-                ORDER BY c.id ASC
             `;
 
             params.push(shop_id);
-        } else {
-            return res.status(403).json({
-                success: false,
-                message: "Access denied!"
-            });
         }
 
-        const [data] = await db.query(query, params);
+        query += `
+            ORDER BY c.id ASC
+        `;
+
+        const [data] = await db.query(
+            query,
+            params
+        );
 
         return res.status(200).json({
             success: true,
-            message: "List Success",
+            message: "Car List Success!",
             count: data.length,
             data
         });
 
     } catch (error) {
         console.log(error);
+
         return res.status(500).json({
             success: false,
             message: error.message

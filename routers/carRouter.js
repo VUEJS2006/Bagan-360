@@ -1,4 +1,4 @@
-import { carShopList, carCreate, carList, carUpdate, carDelete, carShopDetails } from "../controllers/carController.js";
+import { carShopList, carCreate, carList, carUpdate, carDelete, carShopDetails,carDetails } from "../controllers/carController.js";
 import { upload } from "../middlewares/upload.js";
 import { authenticated, isAdmin } from "../middlewares/authenticatedMiddleware.js";
 import express from "express";
@@ -13,5 +13,5 @@ router.delete('/admin/car/delete/:id', authenticated, carDelete);
 // Mobile
 router.get('/v1/car/shop', authenticated, carShopList);
 router.get('/car/shop/details/:id', authenticated, carShopDetails)
-// router.get('/mobile/thonebane/details/:id', authenticated, thonebaneDetails)
+router.get('/mobile/car/details/:id', authenticated, carDetails)
 export default router;

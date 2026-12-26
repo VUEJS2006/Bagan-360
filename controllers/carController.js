@@ -696,7 +696,7 @@ export const carShopDetails = asyncHandel(async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Shop Detail Success!",
-            shop:shop[0],
+            shop: shop[0],
             data
         });
 
@@ -708,3 +708,76 @@ export const carShopDetails = asyncHandel(async (req, res) => {
         });
     }
 });
+
+export const carDetails = asyncHandel(async (req, res) => {
+    try {
+
+        const { id } = req.params;
+        const [cars] = await db.query("SELECT * FROM cars WHERE id = ?", [id]);
+        if (cars.length === 0) {
+            return res.status(404).json({
+                message: "Id Not Found!",
+                success: false
+            })
+        }
+        const [data] = await db.query(
+            `
+              SELECT 
+                    c.id,
+                    c.shop_id,
+                    c.name,
+                    c.type_id,
+                    c.guest,
+                    c.description,
+                    c.location,
+                    c.status,
+                    c.is_active,
+                    c.image,
+                    t.id,
+                    t.name,
+                    DATE_FORMAT(
+                        c.created_at,
+                        '%d-%m-%Y'
+                    ) AS created_at,
+                    s.shop_name,
+                    COALESCE(
+                        (
+                            SELECT JSON_ARRAYAGG(
+                                JSON_OBJECT(
+                                    'id', cp.id,
+                                    'index_num', cp.index_num,
+                                    'price_type', cp.price_type,
+                                    'price', cp.price
+                                )
+                            )
+                            FROM car_prices cp
+                            WHERE cp.car_id = c.id
+                        ),
+                        JSON_ARRAY()
+                    ) AS prices
+                FROM cars c
+                LEFT JOIN shops s
+                    ON c.shop_id = s.id
+                INNER JOIN car_types t
+                   ON c.type_id = t.id
+                   WHERE c.id  = ?
+                ORDER BY c.id ASC
+            `,
+            [
+                id
+            ]
+        )
+        return res.status(200).json({
+            message: "Data Success",
+            success: true,
+            data
+        })
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+})

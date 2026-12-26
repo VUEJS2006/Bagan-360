@@ -5,7 +5,7 @@ import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 export const thonebanePriceCreate = asyncHandel(async (req, res) => {
     try {
 
-        let { shop_id: bodyShopId, op_id, thonebane_id, price_type, start_time, end_time, price } = req.body;
+        let { shop_id: bodyShopId, thonebane_id, price_type, start_time, end_time, price } = req.body;
         let shop_id;
 
         if (!["admin", "shop"].includes(req.user.role)) {

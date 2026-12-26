@@ -8,7 +8,7 @@ import { v4 as uuid } from "uuid";
 export const eBikePriceCreate = asyncHandel(async (req, res) => {
     try {
 
-        let { shop_id: bodyShopId, op_id, e_bike_id, price_type, start_time, end_time, price } = req.body;
+        let { shop_id: bodyShopId, e_bike_id, price_type, start_time, end_time, price } = req.body;
         let shop_id;
 
         if (!["admin", "shop"].includes(req.user.role)) {

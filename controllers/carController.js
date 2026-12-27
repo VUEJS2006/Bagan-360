@@ -654,8 +654,8 @@ export const carShopDetails = asyncHandel(async (req, res) => {
                     c.status,
                     c.is_active,
                     c.image,
-                    t.id,
-                    t.name,
+                    t.id AS car_type_id,
+                    t.name AS car_type_name,
                     DATE_FORMAT(
                         c.created_at,
                         '%d-%m-%Y'
@@ -729,8 +729,8 @@ export const carDetails = asyncHandel(async (req, res) => {
                     c.status,
                     c.is_active,
                     c.image,
-                    t.id,
-                    t.name,
+                    t.id AS car_type_id,
+                    t.name AS car_type_name,
                     DATE_FORMAT(
                         c.created_at,
                         '%d-%m-%Y'

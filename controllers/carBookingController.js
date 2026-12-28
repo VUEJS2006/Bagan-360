@@ -183,7 +183,6 @@ export const carBookingList = asyncHandel(async (req, res) => {
 
                 b.passenger_count,
                 cp.price_type,
-                b.price,
                 b.status,
                 b.note,
 
@@ -240,11 +239,17 @@ export const carBookingList = asyncHandel(async (req, res) => {
 
         const [totalApproved] = await db.query(
             `
-            SELECT
-                COALESCE(SUM(b.price), 0) AS approved_total_price
-            FROM car_bookings b
-            ${req.user.role === "shop" ? "WHERE b.shop_id = ? AND b.status = 'approved'" : "WHERE b.status = 'approved'"}
-            `,
+    SELECT
+        COALESCE(SUM(cp.price), 0) AS approved_total_price
+    FROM car_bookings b
+
+    LEFT JOIN car_prices cp
+        ON b.price_id = cp.id
+        AND cp.car_id = b.car_id
+        AND cp.shop_id = b.shop_id
+
+    ${req.user.role === "shop" ? "WHERE b.shop_id = ? AND b.status = 'approved'" : "WHERE b.status = 'approved'"}
+    `,
             req.user.role === "shop" ? [shop_id] : []
         );
 
@@ -440,7 +445,6 @@ export const carMobileBooking = asyncHandel(async (req, res) => {
 
                 b.passenger_count,
                 cp.price_type,
-                b.price,
                 b.status,
                 b.note,
 

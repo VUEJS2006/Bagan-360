@@ -2,6 +2,10 @@ import express from "express"
 import "dotenv/config"
 import db from "./config/db.js"
 import cookieParser from "cookie-parser";
+
+
+
+
 import authRouter from "./routers/authRouter.js"
 import pagodaRouter from "./routers/pagodaRouter.js"
 import destinationRouter from "./routers/destinationRouter.js"
@@ -38,6 +42,7 @@ import carRouter from "./routers/carRouter.js"
 import ponyCartRouter from "./routers/pony_cartRouter.js"
 import localGuideRouter from "./routers/localGuideRouter.js"
 import ponyCartBookingRouter from "./routers/pony_cartBookingRouter.js"
+import CarBookingRouter from "./routers/carBookingRouter.js"
 import carTypeRouter from "./routers/car_typeRouter.js"
 import carPriceRouter from "./routers/car_priceRouter.js"
 
@@ -152,6 +157,9 @@ app.use('/api', localGuideRouter);
 app.use('/api', ponyCartBookingRouter);
 app.use('/api', carTypeRouter);
 app.use('/api', carPriceRouter);
+app.use('/api', CarBookingRouter);
+
+
 
 app.use(uploadErrorHandler);
 

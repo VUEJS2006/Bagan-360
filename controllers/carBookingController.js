@@ -445,6 +445,7 @@ export const carMobileBooking = asyncHandel(async (req, res) => {
 
                 b.passenger_count,
                 cp.price_type,
+                cp.price,
                 b.status,
                 b.note,
 

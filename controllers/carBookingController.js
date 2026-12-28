@@ -134,6 +134,7 @@ export const carBookingCreate = asyncHandel(async (req, res) => {
 });
 
 
+
 export const carBookingList = asyncHandel(async (req, res) => {
     try {
         if (!["admin", "shop"].includes(req.user.role)) {
@@ -183,7 +184,7 @@ export const carBookingList = asyncHandel(async (req, res) => {
 
                 b.passenger_count,
                 cp.price_type,
-                cp.price,
+                CAST(cp.price AS UNSIGNED) AS price,
                 b.status,
                 b.note,
 
@@ -240,17 +241,19 @@ export const carBookingList = asyncHandel(async (req, res) => {
 
         const [totalApproved] = await db.query(
             `
-    SELECT
-        COALESCE(SUM(cp.price), 0) AS approved_total_price
-    FROM car_bookings b
+            SELECT
+                CAST(COALESCE(SUM(cp.price), 0) AS UNSIGNED) AS approved_total_price
+            FROM car_bookings b
 
-    LEFT JOIN car_prices cp
-        ON b.price_id = cp.id
-        AND cp.car_id = b.car_id
-        AND cp.shop_id = b.shop_id
+            LEFT JOIN car_prices cp
+                ON b.price_id = cp.id
+                AND cp.car_id = b.car_id
+                AND cp.shop_id = b.shop_id
 
-    ${req.user.role === "shop" ? "WHERE b.shop_id = ? AND b.status = 'approved'" : "WHERE b.status = 'approved'"}
-    `,
+            ${req.user.role === "shop"
+                ? "WHERE b.shop_id = ? AND b.status = 'approved'"
+                : "WHERE b.status = 'approved'"}
+            `,
             req.user.role === "shop" ? [shop_id] : []
         );
 
@@ -274,6 +277,7 @@ export const carBookingList = asyncHandel(async (req, res) => {
         });
     }
 });
+
 
 
 export const car_bookingApproved = asyncHandel(async (req, res) => {

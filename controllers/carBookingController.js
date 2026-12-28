@@ -106,8 +106,8 @@ export const carBookingCreate = asyncHandel(async (req, res) => {
                 selectedPrice.id,
                 customer_name,
                 customer_phone,
-                booking_date,
                 passenger_count,
+                booking_date,
                 note || null
             ]
         );
@@ -132,8 +132,6 @@ export const carBookingCreate = asyncHandel(async (req, res) => {
         });
     }
 });
-
-
 
 
 export const carBookingList = asyncHandel(async (req, res) => {

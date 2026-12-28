@@ -3,6 +3,7 @@ import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 
 
 
+
 export const carBookingCreate = asyncHandel(async (req, res) => {
     try {
         const {
@@ -14,8 +15,6 @@ export const carBookingCreate = asyncHandel(async (req, res) => {
             passenger_count,
             note
         } = req.body;
-
-
 
         if (
             !car_id ||
@@ -96,10 +95,9 @@ export const carBookingCreate = asyncHandel(async (req, res) => {
                 customer_phone,
                 passenger_count,
                 booking_date,
-                price,
                 note
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 req.user.id,
@@ -108,9 +106,8 @@ export const carBookingCreate = asyncHandel(async (req, res) => {
                 selectedPrice.id,
                 customer_name,
                 customer_phone,
-                passenger_count,
                 booking_date,
-                selectedPrice.price,
+                passenger_count,
                 note || null
             ]
         );
@@ -135,6 +132,7 @@ export const carBookingCreate = asyncHandel(async (req, res) => {
         });
     }
 });
+
 
 
 

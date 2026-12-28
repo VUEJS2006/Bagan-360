@@ -279,7 +279,6 @@ export const carBookingList = asyncHandel(async (req, res) => {
 });
 
 
-
 export const car_bookingApproved = asyncHandel(async (req, res) => {
     try {
 
@@ -423,6 +422,7 @@ export const car_bookingCancelled = asyncHandel(async (req, res) => {
 });
 
 
+
 export const carMobileBooking = asyncHandel(async (req, res) => {
     try {
         if (req.user.role !== "user") {
@@ -435,7 +435,7 @@ export const carMobileBooking = asyncHandel(async (req, res) => {
         const [data] = await db.query(
             `
             SELECT
-               b.id AS booking_id,
+                b.id AS booking_id,
                 b.user_id,
                 b.shop_id,
                 b.car_id,
@@ -450,7 +450,7 @@ export const carMobileBooking = asyncHandel(async (req, res) => {
 
                 b.passenger_count,
                 cp.price_type,
-                cp.price,
+                CAST(cp.price AS UNSIGNED) AS price,
                 b.status,
                 b.note,
 

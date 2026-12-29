@@ -4,8 +4,6 @@ import { asyncHandel } from "../middlewares/asyncMiddleware.js";
 export const taxCreate = asyncHandel(async (req, res) => {
     try {
 
-       
-
         const {
             shop_id,
             amount,

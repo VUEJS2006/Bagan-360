@@ -45,6 +45,7 @@ import ponyCartBookingRouter from "./routers/pony_cartBookingRouter.js"
 import CarBookingRouter from "./routers/carBookingRouter.js"
 import carTypeRouter from "./routers/car_typeRouter.js"
 import carPriceRouter from "./routers/car_priceRouter.js"
+import shopPackageRouter from "./routers/shopPackageRouter.js"
 
 
 import cors from "cors"
@@ -158,6 +159,7 @@ app.use('/api', ponyCartBookingRouter);
 app.use('/api', carTypeRouter);
 app.use('/api', carPriceRouter);
 app.use('/api', CarBookingRouter);
+app.use('/api', shopPackageRouter);
 
 
 

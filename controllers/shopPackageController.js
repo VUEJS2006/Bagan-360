@@ -10,7 +10,8 @@ import { saveCompressedImage } from "../helper/imageUpload.js";
 export const shopPackageCreate = asyncHandel(async (req, res) => {
     try {
         let {
-            shopId: bodyShopId,
+            shop_id: bodyShopId,
+            shopId: legacyBodyShopId,
             title,
             description,
             hotel_title,
@@ -19,6 +20,9 @@ export const shopPackageCreate = asyncHandel(async (req, res) => {
             restaurant_description,
             transport_title,
             transport_description,
+            location,
+            status,
+            is_active,
         } = req.body;
 
         let shop_id;
@@ -43,18 +47,26 @@ export const shopPackageCreate = asyncHandel(async (req, res) => {
                 });
             }
 
+            if (shops[0].type !== "package") {
+                return res.status(403).json({
+                    success: false,
+                    message: "This shop is not a Package shop!"
+                });
+            }
+
             shop_id = shops[0].id;
         }
 
         if (req.user.role === "admin") {
-            if (!bodyShopId) {
+            const requestedShopId = bodyShopId ?? legacyBodyShopId;
+            if (!requestedShopId) {
                 return res.status(400).json({
                     success: false,
                     message: "Shop is required!"
                 });
             }
 
-            shop_id = bodyShopId;
+            shop_id = requestedShopId;
         }
 
         const [shop] = await db.query(
@@ -69,6 +81,13 @@ export const shopPackageCreate = asyncHandel(async (req, res) => {
             });
         }
 
+        if (shop[0].type !== "package") {
+            return res.status(400).json({
+                success: false,
+                message: "This shop is not a Package shop!"
+            });
+        }
+
         if (
             !title ||
             !description ||
@@ -80,6 +99,38 @@ export const shopPackageCreate = asyncHandel(async (req, res) => {
                 success: false,
                 message: "All fields are required!"
             });
+        }
+
+        const finalStatus = status || "available";
+        if (!["available", "unavailable"].includes(finalStatus)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid status!"
+            });
+        }
+
+        let active = 1;
+        if (is_active !== undefined) {
+            if (
+                is_active === true ||
+                is_active === "true" ||
+                is_active === 1 ||
+                is_active === "1"
+            ) {
+                active = 1;
+            } else if (
+                is_active === false ||
+                is_active === "false" ||
+                is_active === 0 ||
+                is_active === "0"
+            ) {
+                active = 0;
+            } else {
+                return res.status(400).json({
+                    success: false,
+                    message: "is_active must be true/false or 1/0!"
+                });
+            }
         }
 
         const uploadFolder = path.join(
@@ -133,11 +184,14 @@ export const shopPackageCreate = asyncHandel(async (req, res) => {
                 restaurant_description,
                 transport_title,
                 transport_description,
+                location,
+                status,
+                is_active,
                 package_image1,
                 package_image2,
                 package_image3
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 shop_id,
@@ -149,6 +203,9 @@ export const shopPackageCreate = asyncHandel(async (req, res) => {
                 restaurant_description,
                 transport_title,
                 transport_description,
+                location || null,
+                finalStatus,
+                active,
                 package_image1,
                 package_image2,
                 package_image3
@@ -160,6 +217,9 @@ export const shopPackageCreate = asyncHandel(async (req, res) => {
             message: "Package created successfully.",
             data: {
                 packageID: data.insertId,
+                location: location || null,
+                status: finalStatus,
+                is_active: active,
                 package_image1,
                 package_image2,
                 package_image3
@@ -203,6 +263,9 @@ export const shopPackageList = asyncHandel(async (req, res) => {
                     p.restaurant_description,
                     p.transport_title,
                     p.transport_description,
+                    p.location,
+                    p.status,
+                    p.is_active,
                     p.package_image1,
                     p.package_image2,
                     p.package_image3,
@@ -218,7 +281,7 @@ export const shopPackageList = asyncHandel(async (req, res) => {
             `;
         } else if (req.user.role === "shop") {
             const [shops] = await db.query(
-                "SELECT id FROM shops WHERE user_id = ?",
+                "SELECT id, type FROM shops WHERE user_id = ?",
                 [req.user.id]
             );
 
@@ -226,6 +289,13 @@ export const shopPackageList = asyncHandel(async (req, res) => {
                 return res.status(404).json({
                     success: false,
                     message: "Shop not found!"
+                });
+            }
+
+            if (shops[0].type !== "package") {
+                return res.status(403).json({
+                    success: false,
+                    message: "This shop is not a Package shop!"
                 });
             }
 
@@ -243,6 +313,9 @@ export const shopPackageList = asyncHandel(async (req, res) => {
                     p.restaurant_description,
                     p.transport_title,
                     p.transport_description,
+                    p.location,
+                    p.status,
+                    p.is_active,
                     p.package_image1,
                     p.package_image2,
                     p.package_image3,
@@ -294,6 +367,9 @@ export const shopPackageUpdate = asyncHandel(async (req, res) => {
             restaurant_description,
             transport_title,
             transport_description,
+            location,
+            status,
+            is_active,
         } = req.body;
 
         if (!["admin", "shop"].includes(req.user.role)) {
@@ -307,7 +383,7 @@ export const shopPackageUpdate = asyncHandel(async (req, res) => {
 
         if (req.user.role === "shop") {
             const [shop] = await db.query(
-                "SELECT id FROM shops WHERE user_id = ?",
+                "SELECT id, type FROM shops WHERE user_id = ?",
                 [req.user.id]
             );
 
@@ -315,6 +391,13 @@ export const shopPackageUpdate = asyncHandel(async (req, res) => {
                 return res.status(404).json({
                     success: false,
                     message: "Shop not found!"
+                });
+            }
+
+            if (shop[0].type !== "package") {
+                return res.status(403).json({
+                    success: false,
+                    message: "This shop is not a Package shop!"
                 });
             }
 
@@ -354,6 +437,39 @@ export const shopPackageUpdate = asyncHandel(async (req, res) => {
 
         transport_title = transport_title ?? oldData.transport_title;
         transport_description = transport_description ?? oldData.transport_description;
+        location = location ?? oldData.location;
+
+        const finalStatus = status ?? oldData.status;
+        if (!["available", "unavailable"].includes(finalStatus)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid status!"
+            });
+        }
+
+        let active = oldData.is_active;
+        if (is_active !== undefined) {
+            if (
+                is_active === true ||
+                is_active === "true" ||
+                is_active === 1 ||
+                is_active === "1"
+            ) {
+                active = 1;
+            } else if (
+                is_active === false ||
+                is_active === "false" ||
+                is_active === 0 ||
+                is_active === "0"
+            ) {
+                active = 0;
+            } else {
+                return res.status(400).json({
+                    success: false,
+                    message: "is_active must be true/false or 1/0!"
+                });
+            }
+        }
 
         let updatedImage1 = oldData.package_image1;
         let updatedImage2 = oldData.package_image2;
@@ -373,7 +489,7 @@ export const shopPackageUpdate = asyncHandel(async (req, res) => {
             updatedImage1 = await saveCompressedImage(
                 req.files.package_image1[0],
                 uploadFolder,
-                "package_image1"
+                "shop_package"
             );
         }
 
@@ -381,7 +497,7 @@ export const shopPackageUpdate = asyncHandel(async (req, res) => {
             updatedImage2 = await saveCompressedImage(
                 req.files.package_image2[0],
                 uploadFolder,
-                "package_image2"
+                "shop_package"
             );
         }
 
@@ -389,7 +505,7 @@ export const shopPackageUpdate = asyncHandel(async (req, res) => {
             updatedImage3 = await saveCompressedImage(
                 req.files.package_image3[0],
                 uploadFolder,
-                "package_image3"
+                "shop_package"
             );
         }
 
@@ -405,6 +521,9 @@ export const shopPackageUpdate = asyncHandel(async (req, res) => {
                 restaurant_description = ?,
                 transport_title = ?,
                 transport_description = ?,
+                location = ?,
+                status = ?,
+                is_active = ?,
                 package_image1 = ?,
                 package_image2 = ?,
                 package_image3 = ?
@@ -419,6 +538,9 @@ export const shopPackageUpdate = asyncHandel(async (req, res) => {
                 restaurant_description,
                 transport_title,
                 transport_description,
+                location,
+                finalStatus,
+                active,
                 updatedImage1,
                 updatedImage2,
                 updatedImage3,
@@ -481,7 +603,7 @@ export const shopPackageDelete = asyncHandel(async (req, res) => {
 
         if (req.user.role === "shop") {
             const [shop] = await db.query(
-                "SELECT id FROM shops WHERE user_id = ?",
+                "SELECT id, type FROM shops WHERE user_id = ?",
                 [req.user.id]
             );
 
@@ -489,6 +611,13 @@ export const shopPackageDelete = asyncHandel(async (req, res) => {
                 return res.status(404).json({
                     success: false,
                     message: "Shop not found!"
+                });
+            }
+
+            if (shop[0].type !== "package") {
+                return res.status(403).json({
+                    success: false,
+                    message: "This shop is not a Package shop!"
                 });
             }
 
@@ -611,7 +740,7 @@ export const shopDetails = asyncHandel(async (req, res) => {
             FROM shops s
             LEFT JOIN users u ON s.user_id = u.id
             WHERE s.id = ?
-                AND s.type = 'shop_packages'
+                AND s.type = 'package'
                 AND s.status = 'approved'
                 AND s.is_active = 1
             `,
@@ -621,7 +750,7 @@ export const shopDetails = asyncHandel(async (req, res) => {
         if (shop.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: "Pony Cart shop not found!"
+                message: "Package shop not found!"
             });
         }
 
@@ -638,6 +767,9 @@ export const shopDetails = asyncHandel(async (req, res) => {
                     p.restaurant_description,
                     p.transport_title,
                     p.transport_description,
+                    p.location,
+                    p.status,
+                    p.is_active,
                     p.package_image1,
                     p.package_image2,
                     p.package_image3,
@@ -648,7 +780,8 @@ export const shopDetails = asyncHandel(async (req, res) => {
                     s.shop_name
                 FROM shop_packages p
                 LEFT JOIN shops s
-                    ON p.shop_id = s.id
+                ON p.shop_id = s.id
+            WHERE p.shop_id = ?
                 AND p.is_active = 1
             ORDER BY p.id ASC
             `,
@@ -690,6 +823,9 @@ export const packageDetails = asyncHandel(async (req, res) => {
                     p.restaurant_description,
                     p.transport_title,
                     p.transport_description,
+                    p.location,
+                    p.status,
+                    p.is_active,
                     p.package_image1,
                     p.package_image2,
                     p.package_image3,
@@ -702,7 +838,7 @@ export const packageDetails = asyncHandel(async (req, res) => {
                 LEFT JOIN shops s
                     ON p.shop_id = s.id
             WHERE p.id = ?
-                AND s.type = 'pony_cart'
+                AND s.type = 'package'
                 AND s.status = 'approved'
                 AND s.is_active = 1
                 AND p.is_active = 1

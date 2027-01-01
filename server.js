@@ -46,7 +46,7 @@ import CarBookingRouter from "./routers/carBookingRouter.js"
 import carTypeRouter from "./routers/car_typeRouter.js"
 import carPriceRouter from "./routers/car_priceRouter.js"
 import shopPackageRouter from "./routers/shopPackageRouter.js"
-
+import shopPackageBookingRouter from "./routers/shopPackageBookingRouter.js"
 
 import cors from "cors"
 import path from "path";
@@ -160,7 +160,7 @@ app.use('/api', carTypeRouter);
 app.use('/api', carPriceRouter);
 app.use('/api', CarBookingRouter);
 app.use('/api', shopPackageRouter);
-
+app.use('/api', shopPackageBookingRouter);
 
 
 app.use(uploadErrorHandler);

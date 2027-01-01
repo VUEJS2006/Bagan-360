@@ -211,7 +211,7 @@ export const shopPackageBookingList = asyncHandel(async (req, res) => {
                 COALESCE(SUM(status = 'pending'), 0) AS pending_count,
                 COALESCE(SUM(status = 'approved'), 0) AS approved_count,
                 COALESCE(SUM(status = 'cancelled'), 0) AS cancelled_count
-            FROM shop_package_bookings
+            FROM shop_packages_bookings
         `;
 
         const countParams = [];

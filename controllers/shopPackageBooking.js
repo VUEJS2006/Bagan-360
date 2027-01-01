@@ -183,7 +183,7 @@ export const shopPackageBookingList = asyncHandel(async (req, res) => {
 
                 s.shop_name
 
-            FROM shop_packages_bookings b
+            FROM shop_package_bookings b
 
             INNER JOIN shop_packages p
                 ON b.package_id = p.id

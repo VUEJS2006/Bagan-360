@@ -301,7 +301,7 @@ export const shopPackage_bookingApproved = asyncHandel(async (req, res) => {
             shop_id = shop[0].id;
         }
 
-        let bookingQuery = "SELECT * FROM shop_package_bookings WHERE id = ?";
+        let bookingQuery = "SELECT * FROM shop_packages_bookings WHERE id = ?";
         let bookingParams = [id];
 
         if (req.user.role === "shop") {
@@ -322,7 +322,7 @@ export const shopPackage_bookingApproved = asyncHandel(async (req, res) => {
         }
 
 
-        const [data] = await db.query("UPDATE shop_package_bookings SET status ='approved'  WHERE id = ? AND shop_id = ?", [id, shop_id]);
+        const [data] = await db.query("UPDATE shop_packages_bookings SET status ='approved'  WHERE id = ? AND shop_id = ?", [id, shop_id]);
 
         return res.status(200).json({
             success: true,
@@ -372,7 +372,7 @@ export const shopPackage_bookingCancelled = asyncHandel(async (req, res) => {
             shop_id = shop[0].id;
         }
 
-        let bookingQuery = "SELECT * FROM shop_package_bookings WHERE id = ?";
+        let bookingQuery = "SELECT * FROM shop_packages_bookings WHERE id = ?";
         let bookingParams = [id];
 
         if (req.user.role === "shop") {
@@ -393,7 +393,7 @@ export const shopPackage_bookingCancelled = asyncHandel(async (req, res) => {
         }
 
 
-        const [data] = await db.query("UPDATE shop_package_bookings SET status ='cancelled'  WHERE id = ? AND shop_id = ?", [id, shop_id]);
+        const [data] = await db.query("UPDATE shop_packages_bookings SET status ='cancelled'  WHERE id = ? AND shop_id = ?", [id, shop_id]);
 
         return res.status(200).json({
             success: true,

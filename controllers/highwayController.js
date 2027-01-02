@@ -75,7 +75,7 @@ export const highWayCreate = asyncHandel(async (req, res) => {
             });
         }
 
-        if (!name || !price || !status) {
+        if (!title || !price || !status) {
             return res.status(400).json({
                 success: false,
                 message: "All field are required!"
@@ -104,7 +104,7 @@ export const highWayCreate = asyncHandel(async (req, res) => {
 
         const [data] = await db.query(
             `
-            INSERT INTO pony_carts (
+            INSERT INTO high_ways (
                 shop_id,
                 title,
                 bus_name,
@@ -169,7 +169,7 @@ export const highWayList = asyncHandel(async (req, res) => {
         if (req.user.role === "admin") {
             query = `
                 SELECT 
-                    h.id
+                    h.id,
                     h.shop_id,
                     h.title,
                     h.bus_name,
@@ -213,7 +213,7 @@ export const highWayList = asyncHandel(async (req, res) => {
 
             query = `
                 SELECT 
-                    h.id
+                    h.id,
                     h.shop_id,
                     h.title,
                     h.bus_name,
@@ -509,7 +509,7 @@ export const highWayDetails = asyncHandel(async (req, res) => {
         const [data] = await db.query(
             `
             SELECT
-                    h.id
+                    h.id,
                     h.shop_id,
                     h.title,
                     h.bus_name,
@@ -644,7 +644,7 @@ export const highWayShopDetails = asyncHandel(async (req, res) => {
         const [data] = await db.query(
             `
             SELECT
-                    h.id
+                    h.id,
                     h.shop_id,
                     h.title,
                     h.bus_name,

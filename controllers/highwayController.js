@@ -370,47 +370,46 @@ export const highWayUpdate = asyncHandel(async (req, res) => {
             );
         }
 
-        const [data] = await db.query(
-            `
-            UPDATE high_ways
-            SET
-                title = ?,
-                price = ?,
-                bus_name = ?,
-                bus_type = ?,
-                from_place = ?,
-                to_place = ?,
-                start_date = ?,
-                end_date = ?,
-                start_time = ?,
-                end_time = ?,
-                location = ?,
-                description = ?,
-                status = ?,
-                is_active = ?,
-                image = ?
-            WHERE id = ?
-            `,
-            [
-                title,
-                price,
-                bus_name,
-                bus_type,
-                from_place,
-                to_place,
-                start_date,
-                end_date,
-                start_time,
-                end_time,
-                bus_name,
-                location,
-                description,
-                status,
-                is_active,
-                updatedImage,
-                id
-            ]
-        );
+       const [data] = await db.query(
+    `
+    UPDATE high_ways
+    SET
+        title = ?,
+        price = ?,
+        bus_name = ?,
+        bus_type = ?,
+        from_place = ?,
+        to_place = ?,
+        start_date = ?,
+        end_date = ?,
+        start_time = ?,
+        end_time = ?,
+        location = ?,
+        description = ?,
+        status = ?,
+        is_active = ?,
+        image = ?
+    WHERE id = ?
+    `,
+    [
+        title,
+        price,
+        bus_name,
+        bus_type,
+        from_place,
+        to_place,
+        start_date,
+        end_date,
+        start_time,
+        end_time,
+        location,
+        description,
+        status,
+        is_active,
+        updatedImage,
+        id
+    ]
+);
 
         if (req.file && oldData.image) {
             const oldPath = path.join(process.cwd(), oldData.image);

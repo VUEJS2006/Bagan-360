@@ -235,8 +235,9 @@ export const highWayList = asyncHandel(async (req, res) => {
                         '%d-%m-%Y'
                     ) AS created_at,
                     s.shop_name
-                FROM high_ways h
-                LEFT JOIN shops s
+               FROM high_ways h
+            LEFT JOIN shops s
+                    ON h.shop_id = s.id
                 WHERE h.shop_id = ?
                 ORDER BY h.id ASC
             `;

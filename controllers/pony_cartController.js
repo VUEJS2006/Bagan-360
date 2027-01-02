@@ -414,10 +414,10 @@ export const ponyCartDelete = asyncHandel(async (req, res) => {
                 message: "Pony Cart not found!"
             });
         }
-        const oldData = pony_carts[0].image
+        const oldImage = pony_carts[0].image;
         const [data] = await db.query("DELETE FROM pony_carts WHERE id = ?", [id]);
-        if (req.file && oldData.image) {
-            const oldPath = path.join(process.cwd(), oldData.image);
+        if (oldImage) {
+            const oldPath = path.join(process.cwd(), oldImage);
 
             if (fs.existsSync(oldPath)) {
                 fs.unlinkSync(oldPath);

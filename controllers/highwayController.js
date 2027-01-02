@@ -477,10 +477,10 @@ export const highWayDelete = asyncHandel(async (req, res) => {
                 message: "High Way not found!"
             });
         }
-        const oldData = high_way[0].image
+        const oldImage = high_way[0].image;
         const [data] = await db.query("DELETE FROM high_ways WHERE id = ?", [id]);
-        if (req.file && oldData.image) {
-            const oldPath = path.join(process.cwd(), oldData.image);
+        if (oldImage) {
+            const oldPath = path.join(process.cwd(), oldImage);
 
             if (fs.existsSync(oldPath)) {
                 fs.unlinkSync(oldPath);

@@ -243,12 +243,16 @@ export const highWayList = asyncHandel(async (req, res) => {
         }
 
         const [data] = await db.query(query, params);
+        const responseData = data.map(item => ({
+            ...item,
+            price: Number(item.price)
+        }));
 
         return res.status(200).json({
             success: true,
             message: "List Success",
-            count: data.length,
-            data
+            count: responseData.length,
+            data: responseData
         });
 
     } catch (error) {
@@ -541,7 +545,10 @@ export const highWayDetails = asyncHandel(async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "High Way Details Success!",
-            data: data[0]
+            data: {
+                ...data[0],
+                price: Number(data[0].price)
+            }
         });
 
     } catch (error) {
@@ -660,13 +667,17 @@ export const highWayShopDetails = asyncHandel(async (req, res) => {
             `,
             [id]
         );
+        const responseData = data.map(item => ({
+            ...item,
+            price: Number(item.price)
+        }));
 
         return res.status(200).json({
             success: true,
             message: "Shop Detail Success!",
             data: {
                 shop: shop[0],
-                data
+                data: responseData
             }
         });
 

@@ -168,32 +168,28 @@ export const highWayList = asyncHandel(async (req, res) => {
 
         if (req.user.role === "admin") {
             query = `
-                SELECT 
+                SELECT
                     h.id,
                     h.shop_id,
                     h.title,
                     h.bus_name,
-                    h.price,
+                    CAST(h.price AS DECIMAL(10,2)) AS price,
                     h.bus_type,
                     h.from_place,
                     h.to_place,
-                    h.start_date,
-                    h.end_date,
-                    h.start_time,
-                    h.end_time,
+                    DATE_FORMAT(h.start_date, '%d-%m-%Y') AS start_date,
+                    DATE_FORMAT(h.end_date, '%d-%m-%Y') AS end_date,
+                    DATE_FORMAT(h.start_time, '%h:%i %p') AS start_time,
+                    DATE_FORMAT(h.end_time, '%h:%i %p') AS end_time,
                     h.description,
                     h.location,
                     h.status,
                     h.is_active,
                     h.image,
-                    DATE_FORMAT(
-                        h.created_at,
-                        '%d-%m-%Y'
-                    ) AS created_at,
+                    DATE_FORMAT(h.created_at, '%d-%m-%Y') AS created_at,
                     s.shop_name
                 FROM high_ways h
-                LEFT JOIN shops s
-                    ON h.shop_id = s.id
+                LEFT JOIN shops s ON h.shop_id = s.id
                 ORDER BY h.id ASC
             `;
         } else if (req.user.role === "shop") {
@@ -212,32 +208,28 @@ export const highWayList = asyncHandel(async (req, res) => {
             shop_id = shops[0].id;
 
             query = `
-                SELECT 
+                SELECT
                     h.id,
                     h.shop_id,
                     h.title,
                     h.bus_name,
-                    h.price,
+                    CAST(h.price AS DECIMAL(10,2)) AS price,
                     h.bus_type,
                     h.from_place,
                     h.to_place,
-                    h.start_date,
-                    h.end_date,
-                    h.start_time,
-                    h.end_time,
+                    DATE_FORMAT(h.start_date, '%d-%m-%Y') AS start_date,
+                    DATE_FORMAT(h.end_date, '%d-%m-%Y') AS end_date,
+                    DATE_FORMAT(h.start_time, '%h:%i %p') AS start_time,
+                    DATE_FORMAT(h.end_time, '%h:%i %p') AS end_time,
                     h.description,
                     h.location,
                     h.status,
                     h.is_active,
                     h.image,
-                    DATE_FORMAT(
-                        h.created_at,
-                        '%d-%m-%Y'
-                    ) AS created_at,
+                    DATE_FORMAT(h.created_at, '%d-%m-%Y') AS created_at,
                     s.shop_name
-               FROM high_ways h
-            LEFT JOIN shops s
-                    ON h.shop_id = s.id
+                FROM high_ways h
+                LEFT JOIN shops s ON h.shop_id = s.id
                 WHERE h.shop_id = ?
                 ORDER BY h.id ASC
             `;
@@ -261,13 +253,13 @@ export const highWayList = asyncHandel(async (req, res) => {
 
     } catch (error) {
         console.log(error);
+
         return res.status(500).json({
             success: false,
             message: error.message
         });
     }
 });
-
 
 
 export const highWayUpdate = asyncHandel(async (req, res) => {
@@ -509,31 +501,27 @@ export const highWayDetails = asyncHandel(async (req, res) => {
         const [data] = await db.query(
             `
             SELECT
-                    h.id,
-                    h.shop_id,
-                    h.title,
-                    h.bus_name,
-                    h.price,
-                    h.bus_type,
-                    h.from_place,
-                    h.to_place,
-                    h.start_date,
-                    h.end_date,
-                    h.start_time,
-                    h.end_time,
-                    h.description,
-                    h.location,
-                    h.status,
-                    h.is_active,
-                    h.image,
-                    DATE_FORMAT(
-                        h.created_at,
-                        '%d-%m-%Y'
-                    ) AS created_at,
-                    s.shop_name
-                FROM high_ways h
-                LEFT JOIN shops s
-                    ON h.shop_id = s.id
+                h.id,
+                h.shop_id,
+                h.title,
+                h.bus_name,
+                CAST(h.price AS DECIMAL(10,2)) AS price,
+                h.bus_type,
+                h.from_place,
+                h.to_place,
+                DATE_FORMAT(h.start_date, '%d-%m-%Y') AS start_date,
+                DATE_FORMAT(h.end_date, '%d-%m-%Y') AS end_date,
+                DATE_FORMAT(h.start_time, '%h:%i %p') AS start_time,
+                DATE_FORMAT(h.end_time, '%h:%i %p') AS end_time,
+                h.description,
+                h.location,
+                h.status,
+                h.is_active,
+                h.image,
+                DATE_FORMAT(h.created_at, '%d-%m-%Y') AS created_at,
+                s.shop_name
+            FROM high_ways h
+            LEFT JOIN shops s ON h.shop_id = s.id
             WHERE h.id = ?
                 AND s.type = 'highway'
                 AND s.status = 'approved'
@@ -558,6 +546,7 @@ export const highWayDetails = asyncHandel(async (req, res) => {
 
     } catch (error) {
         console.log(error);
+
         return res.status(500).json({
             success: false,
             message: error.message
@@ -637,38 +626,34 @@ export const highWayShopDetails = asyncHandel(async (req, res) => {
         if (shop.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: "Pony Cart shop not found!"
+                message: "High Way shop not found!"
             });
         }
 
         const [data] = await db.query(
             `
             SELECT
-                    h.id,
-                    h.shop_id,
-                    h.title,
-                    h.bus_name,
-                    h.price,
-                    h.bus_type,
-                    h.from_place,
-                    h.to_place,
-                    h.start_date,
-                    h.end_date,
-                    h.start_time,
-                    h.end_time,
-                    h.description,
-                    h.location,
-                    h.status,
-                    h.is_active,
-                    h.image,
-                    DATE_FORMAT(
-                        h.created_at,
-                        '%d-%m-%Y'
-                    ) AS created_at,
-                    s.shop_name
-                FROM high_ways h
-                LEFT JOIN shops s
-                    ON h.shop_id = s.id
+                h.id,
+                h.shop_id,
+                h.title,
+                h.bus_name,
+                CAST(h.price AS DECIMAL(10,2)) AS price,
+                h.bus_type,
+                h.from_place,
+                h.to_place,
+                DATE_FORMAT(h.start_date, '%d-%m-%Y') AS start_date,
+                DATE_FORMAT(h.end_date, '%d-%m-%Y') AS end_date,
+                DATE_FORMAT(h.start_time, '%h:%i %p') AS start_time,
+                DATE_FORMAT(h.end_time, '%h:%i %p') AS end_time,
+                h.description,
+                h.location,
+                h.status,
+                h.is_active,
+                h.image,
+                DATE_FORMAT(h.created_at, '%d-%m-%Y') AS created_at,
+                s.shop_name
+            FROM high_ways h
+            LEFT JOIN shops s ON h.shop_id = s.id
             WHERE h.shop_id = ?
                 AND h.is_active = 1
             ORDER BY h.id ASC
@@ -687,9 +672,20 @@ export const highWayShopDetails = asyncHandel(async (req, res) => {
 
     } catch (error) {
         console.log(error);
+
         return res.status(500).json({
             success: false,
             message: error.message
         });
     }
 });
+
+
+
+
+
+
+
+
+
+

@@ -669,9 +669,9 @@ export const highWayShopDetails = asyncHandel(async (req, res) => {
                 FROM high_ways h
                 LEFT JOIN shops s
                     ON h.shop_id = s.id
-            WHERE p.shop_id = ?
-                AND p.is_active = 1
-            ORDER BY p.id ASC
+            WHERE h.shop_id = ?
+                AND h.is_active = 1
+            ORDER BY h.id ASC
             `,
             [id]
         );

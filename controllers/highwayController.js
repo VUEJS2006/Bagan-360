@@ -344,7 +344,7 @@ export const highWayUpdate = asyncHandel(async (req, res) => {
         start_date = start_date ?? oldData.start_date;
         end_date = end_date ?? oldData.end_date;
         start_time = start_time ?? oldData.start_time;
-        end_time = to_place ?? oldData.to_place;
+        end_time = end_time ?? oldData.end_time;
         location = location ?? oldData.location;
         description = description ?? oldData.description;
         status = status ?? oldData.status;
